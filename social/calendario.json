@@ -2034,7 +2034,8 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-11-29-0700-consiglio.jpg"
       ],
-      "stato": "programmato"
+      "stato": "in_corso",
+      "tentativi": 1
     },
     {
       "id": "2026-11-29-settimana",
