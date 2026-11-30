@@ -21,7 +21,7 @@ slides.append(dict(kind="athlete", label="Il coach", name="Biagio Riso", cat="SM
 slides.append(dict(kind="cta", title="Bravi ragazzi. Il prossimo obiettivo si costruisce da domani", tsize=88,
                    body="Un programma costruito sui tuoi dati, rivisto e seguito dal coach.", photo="44"))
 
-carosello("2026-11-30-porto-san-giorgio", "2026-11-30T09:00", slides,
+carosello("2026-11-30-porto-san-giorgio", "2026-11-30T08:30", slides,
     "Cozzu’s Team ai Campionati italiani master 10 km 🇮🇹🏁\n\n"
     "Ieri eravamo a Porto San Giorgio per i campionati italiani master sui 10 km. Quattro personali assoluti:\n\n"
     "⏱️ Biagio Riso (SM40) · 32'47\" PB\n"
