@@ -144,7 +144,48 @@ def overlay(s):
 </div>"""
 
 
-KINDS = dict(story=story, cover=cover, point=point, cta=cta, overlay=overlay)
+def athlete(s):
+    """Slide risultato: foto dell'atleta a tutto formato (path assoluto in s['img']), nome, categoria, tempo."""
+    W, H = 1080, 1350
+    x, y = s.get("focal", (.5, .5))
+    shade = "linear-gradient(180deg,rgba(7,63,80,1) 0%,rgba(7,63,80,1) 9%,rgba(7,63,80,0) 16%,rgba(7,63,80,0) 50%,rgba(7,63,80,.9) 72%,rgba(7,63,80,.98) 100%)"
+    pb = f'<span class="kick" style="font-size:30px;margin-left:18px">{esc(s["pb"])}</span>' if s.get("pb") else ""
+    return W, H, f"""
+<div class="frame" style="width:{W}px;height:{H}px;background:{C['deep']}"><div class="ph" style="top:{s.get('top',130)}px;background-image:url(file://{s['img']});background-position:{x*100:.0f}% {y*100:.0f}%"></div>
+<div style="position:absolute;inset:0;background:{shade}"></div>
+<div style="position:absolute;left:72px;top:72px;right:72px;display:flex;justify-content:space-between;align-items:center">
+  <span class="kick" style="font-size:30px">{esc(s.get('label'))}</span><span class="brand" style="font-size:30px"><i></i>Cozzu's Coach</span></div>
+<div style="position:absolute;left:72px;right:72px;bottom:80px">
+  <div style="display:flex;align-items:center"><span class="c" style="font-weight:800;font-size:44px;letter-spacing:.08em;color:{C['sky']}">{esc(s['cat'])}</span>{pb}</div>
+  <div class="c" style="font-weight:900;font-size:{s.get('tsize',112)}px;line-height:.92;text-transform:uppercase;margin-top:14px">{esc(s['name'])}</div>
+  <div style="width:110px;height:9px;background:{C['sun']};margin:26px 0 18px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end">
+   <div class="c" style="font-weight:900;font-size:170px;line-height:.85;color:{C['sun']}">{esc(s['time'])}</div>
+   <div class="c" style="font-weight:800;font-size:34px;letter-spacing:.1em;color:{C['sky']}">{esc(s.get('foot',''))}</div></div>
+</div></div>"""
+
+
+def team(s):
+    """Copertina con le foto degli atleti affiancate (s['imgs']: lista di (path, (x, y)))."""
+    W, H = 1080, 1350
+    n = len(s["imgs"]); w = W / n
+    tiles = "".join(f'<div style="position:absolute;top:0;left:{i*w:.1f}px;width:{w+1:.1f}px;height:{H}px;background:url(file://{p}) {x*100:.0f}% {y*100:.0f}%/cover;border-right:4px solid {C["deep"]}"></div>' for i, (p, (x, y)) in enumerate(s["imgs"]))
+    shade = "linear-gradient(180deg,rgba(7,63,80,.5) 0%,rgba(7,63,80,0) 18%,rgba(7,63,80,0) 42%,rgba(7,63,80,.92) 66%,rgba(7,63,80,.98) 100%)"
+    return W, H, f"""
+<div class="frame" style="width:{W}px;height:{H}px">{tiles}
+<div style="position:absolute;inset:0;background:{shade}"></div>
+<div style="position:absolute;left:72px;top:72px;right:72px;display:flex;justify-content:space-between;align-items:center">
+  <span class="kick" style="font-size:30px">{esc(s.get('label'))}</span><span class="brand" style="font-size:30px"><i></i>Cozzu's Coach</span></div>
+<div style="position:absolute;left:72px;right:72px;bottom:80px">
+  <div class="c" style="font-weight:900;font-size:{s.get('tsize',118)}px;line-height:.9;text-transform:uppercase">{esc(s['title'])}</div>
+  <div style="width:110px;height:9px;background:{C['sun']};margin:30px 0 26px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:30px">
+   <div style="font-size:40px;line-height:1.3;font-weight:500;color:{C['sky']}">{esc(s.get('sub'))}</div>
+   <div class="c" style="font-weight:800;font-size:34px;letter-spacing:.1em;white-space:nowrap">SCORRI →</div></div>
+</div></div>"""
+
+
+KINDS = dict(story=story, cover=cover, point=point, cta=cta, overlay=overlay, athlete=athlete, team=team)
 
 
 def render(specs):
