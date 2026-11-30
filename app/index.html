@@ -938,7 +938,7 @@ function renderPlan(){
     const p = dayParts(m), e = dayParts(addDays(m,6));
     const km = groups[m].some(sessioneBloccata) ? 0 : (info?.km ?? groups[m].reduce((t,x) => t + (+x.target_km||0), 0));
     return `<div class="wk-head"><b>${info?`Settimana ${info.n} · ${PHASES[info.phase]}`:`Settimana dal ${p.n} ${p.m}`}</b><span>${km ? `${Math.round(km)} km${info?.recovery?" · scarico":""}` : `${p.n} ${p.m} – ${e.n} ${e.m}`}</span></div>
-      ${info?.summary && !bloccate ? `<div class="card" style="margin-top:0;padding:12px 14px"><p class="sub" style="font-size:15px;line-height:1.5;color:var(--ink)">${esc(info.summary)}</p></div>` : ""}
+      ${info?.summary && info.summary_approved === true && !bloccate ? `<div class="card" style="margin-top:0;padding:12px 14px"><p class="sub" style="font-size:15px;line-height:1.5;color:var(--ink)">${esc(info.summary)}</p></div>` : ""}
       <div class="card" style="margin-top:0">${groups[m].map(s => {
         if (sessioneBloccata(s)){ const dl = dayParts(s.session_date); return `<details class="pd"><summary><div class="d">${dl.n}<span>${dl.w}</span></div><div class="t" style="color:var(--muted)">🔒 Disponibile con l'abbonamento</div><span class="chev">🔒</span></summary></details>`; }
         const d = dayParts(s.session_date), done = S.workouts.some(w => w.day===s.session_date && (w.sport||"corsa")==="corsa");
@@ -2451,6 +2451,7 @@ async function renderCoachPlan(){
     ${Object.keys(groups).sort().map(m => { const info = weeks.find(w => w.mon===m); const p0 = dayParts(m);
       const km = groups[m].reduce((t,x)=>t+(+x.target_km||0),0);
       return `<div class="wk-head"><b>${info?`Settimana ${info.n} · ${PHASES[info.phase]}`:`Settimana dal ${p0.n} ${p0.m}`}</b><span>${Math.round(km)} km${info?.recovery?" · scarico":""}</span></div>
+      ${info ? riassuntoCoachEdit(info, m) : ""}
       <div class="card" style="margin-top:0">${groups[m].map(x => { const d = dayParts(x.session_date);
         return `<div class="pday"><div class="d">${d.n}<span>${d.w}</span></div><div>
           <div class="t">${esc(x.title)} ${QUALITY.includes(x.type)?'<span class="tag q">Qualità</span>':""} ${x.edited_by_coach?'<span class="tag">modificata</span>':""}</div>
@@ -2481,8 +2482,24 @@ async function renderCoachPlan(){
     await renderCoachPlan();
     $("cp-msg").className="msg ok"; $("cp-msg").textContent = publish ? "Programma pubblicato: l'atleta ora lo vede e ha ricevuto la notifica." : "Messaggio salvato.";
   };
+  box.querySelectorAll("[data-rs]").forEach(b => b.onclick = async () => {
+    const m = b.dataset.rs, msg = $("rs-msg-" + m), txt = $("rs-" + m).value.trim();
+    if (!txt){ msg.className = "msg err"; msg.textContent = "Scrivi il riassunto prima di approvarlo."; return; }
+    const weeksUpd = (plan.params?.weeks || []).map(w => w.mon === m ? { ...w, summary: txt, summary_approved: true } : w);
+    const { error } = await sb.from("plans").update({ params: { ...(plan.params || {}), weeks: weeksUpd } }).eq("id", plan.id);
+    if (error){ msg.className = "msg err"; msg.textContent = error.message; return; }
+    await renderCoachPlan();
+  });
   if ($("cp-pub")) $("cp-pub").onclick = () => { if (confirm("Pubblicare il programma? L'atleta lo vedrà subito.")) saveNote(true); };
   if ($("cp-savenote")) $("cp-savenote").onclick = () => saveNote(false);
+}
+function riassuntoCoachEdit(info, m){
+  const ok = info.summary_approved === true;
+  return `<div class="card" style="margin-top:0;padding:12px 14px">
+    <div class="sub"><b>Riassunto per l'atleta</b> <span class="tag ${ok ? "done" : "q"}">${ok ? "Approvato: visibile" : "Non ancora visibile"}</span></div>
+    <textarea id="rs-${m}" rows="3" style="margin-top:6px">${esc(info.summary || "")}</textarea>
+    <button class="btn primary full" data-rs="${m}" style="margin-top:6px">${ok ? "Salva modifiche" : "Approva e rendi visibile"}</button>
+    <div id="rs-msg-${m}" class="msg"></div></div>`;
 }
 function sheetCoachSession(x){
   const isNew = !x; x = x || { session_date: TODAY, type:"lento", title:"", description:"", target_km:"" };
