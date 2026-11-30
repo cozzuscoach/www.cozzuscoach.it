@@ -22,13 +22,13 @@ slides.append(dict(kind="cta", title="Bravi ragazzi. Il prossimo obiettivo si co
                    body="Un programma costruito sui tuoi dati, rivisto e seguito dal coach.", photo="44"))
 
 carosello("2026-11-30-porto-san-giorgio", "2026-11-30T08:30", slides,
-    "Cozzu’s Team ai Campionati italiani master 10 km 🇮🇹🏁\n\n"
+    "@cozzu_s_team ai Campionati italiani master 10 km 🇮🇹🏁\n\n"
     "Ieri eravamo a Porto San Giorgio per i campionati italiani master sui 10 km. Quattro personali assoluti:\n\n"
     "⏱️ Biagio Riso (SM40) · 32'47\" PB\n"
-    "⏱️ Rocco Bisanti (SM45) · 34'26\" PB\n"
+    "⏱️ Rocco Bisanti @roccobisa (SM45) · 34'26\" PB\n"
     "⏱️ Emiliano Schena (SM45) · 34'50\" PB\n"
-    "⏱️ Salvatore Marini (SM35) · 37'36\" PB\n"
-    "⏱️ Gianluca Ciardo (SM50) · 44'23\"\n\n"
+    "⏱️ Salvatore Marini @salvatore_marini1987 (SM35) · 37'36\" PB\n"
+    "⏱️ Gianluca Ciardo @gian_lucas (SM50) · 44'23\"\n\n"
     "Le uscite al freddo e al buio, settimana dopo settimana: ieri sono diventate tempi. Bravi ragazzi 💙\n\n"
     "Tu hai corso domenica? Scrivi il tuo tempo nei commenti 👇" + CTA + "\n\n" + HT +
     " #portosangiorgio #campionatiitaliani #master #10km #personalbest #cozzusteam")
