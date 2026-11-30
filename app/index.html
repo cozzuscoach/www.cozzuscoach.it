@@ -938,6 +938,7 @@ function renderPlan(){
     const p = dayParts(m), e = dayParts(addDays(m,6));
     const km = groups[m].some(sessioneBloccata) ? 0 : (info?.km ?? groups[m].reduce((t,x) => t + (+x.target_km||0), 0));
     return `<div class="wk-head"><b>${info?`Settimana ${info.n} · ${PHASES[info.phase]}`:`Settimana dal ${p.n} ${p.m}`}</b><span>${km ? `${Math.round(km)} km${info?.recovery?" · scarico":""}` : `${p.n} ${p.m} – ${e.n} ${e.m}`}</span></div>
+      ${info?.summary && !bloccate ? `<div class="card" style="margin-top:0;padding:12px 14px"><p class="sub" style="font-size:15px;line-height:1.5;color:var(--ink)">${esc(info.summary)}</p></div>` : ""}
       <div class="card" style="margin-top:0">${groups[m].map(s => {
         if (sessioneBloccata(s)){ const dl = dayParts(s.session_date); return `<details class="pd"><summary><div class="d">${dl.n}<span>${dl.w}</span></div><div class="t" style="color:var(--muted)">🔒 Disponibile con l'abbonamento</div><span class="chev">🔒</span></summary></details>`; }
         const d = dayParts(s.session_date), done = S.workouts.some(w => w.day===s.session_date && (w.sport||"corsa")==="corsa");
@@ -3443,7 +3444,7 @@ async function sheetMessaggi(day, athleteId){
    ===================================================== */
 const PAURE = { ritmo:"Non reggere il ritmo", finire:"Non finire le ripetute", partenza:"Partire troppo forte", fatica:"Fatica troppo presto", gambe:"Gambe pesanti", nervi:"Nervosismo" };
 const STATI = { teso:"Teso", stanco:"Stanco", carico:"Carico / motivato" };
-const KIND_PREP = t => t === "vo2max" ? "ripetute" : t === "lungo_progressivo" ? "lungo" : "medio";
+const KIND_PREP = t => t === "gara" ? "gara" : t === "vo2max" ? "ripetute" : t === "lungo_progressivo" ? "lungo" : "medio";
 const prepDi = (D, day) => (D?.prep || []).find(p => p.day === day);
 function prepHtml(s){
   if (me.role === "coach" || !QUALITY.includes(s.type) || s.session_date < TODAY || sessioneBloccata(s)) return "";
