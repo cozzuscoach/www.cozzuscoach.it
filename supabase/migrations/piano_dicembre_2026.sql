@@ -108,8 +108,8 @@ begin
     (pid, aid, '2026-12-10', 'recupero', 'Recupero', '40'' a R 5''56".', 6.9, null, null, true, 3),
     (pid, aid, '2026-12-11', 'recupero', 'Sblocco', '30'' a E 5''39" + 4x100 m. Nulla di più.', 5.7, null, null, true, 3),
     (pid, aid, '2026-12-12', 'recupero', 'Pre-gara', '25'' molto lento a R 6''08" + 4x200 m a T 4''19".', 5.3, null, null, true, 3),
-    (pid, aid, '2026-12-13', 'ritmo_gara', 'COLLAPSSO · 21,1 km', '3 km risc + 21,1 km a RG 4''26"-4''33" + 2 km def.
-Come si corre: primi 5 km a M 4''40", non più veloce, qualunque cosa faccia il gruppo. Km 6–18 a RG 4''29". Ultimi 3 km a RG 4''26" se le gambe rispondono, altrimenti mantieni.
+    (pid, aid, '2026-12-13', 'ritmo_gara', 'COLLAPSSO · 21,1 km', '3 km risc + 21,1 km a RG 4''20"-4''27" + 2 km def.
+Come si corre: primi 5 km a M 4''40", non più veloce, qualunque cosa faccia il gruppo. Km 6–18 a RG 4''23". Ultimi 3 km a RG 4''20" se le gambe rispondono, altrimenti mantieni.
 L''obiettivo non è il tempo: è arrivare al km 18 potendo accelerare. Gel al km 7 e al km 14, gli stessi che useremo a Ostia.', 26, null, null, true, 3),
     (pid, aid, '2026-12-14', 'recupero', 'Recupero', '40'' a R 6''08" molto sciolto. Niente pesi.', 6.5, null, null, true, 3),
     (pid, aid, '2026-12-15', 'riposo', 'Riposo corsa', 'Solo upper + core 20''. Ancora niente gambe.', 0, null, null, true, 3),
@@ -121,7 +121,7 @@ Se il terzo ripetuto scivola oltre 4''27", chiudi lì.', 17, null, null, true, 3
     (pid, aid, '2026-12-20', 'lungo', 'Lungo', '1h30'' a E 5''33" ritmo unico.', 16.2, null, null, true, 3),
     (pid, aid, '2026-12-21', 'lento', 'Lento', '1h a E 5''33".', 10.9, null, null, true, 3),
     (pid, aid, '2026-12-22', 'riposo', 'Riposo corsa + forza', 'FORZA.', 0, null, null, true, 3),
-    (pid, aid, '2026-12-23', 'vo2max', 'VO2max / RG10', '20'' risc E 5''33" + 6x1000 a RG10 4''09" rec 2'' in corsa (400 m) + 10'' def.
+    (pid, aid, '2026-12-23', 'vo2max', 'VO2max / RG10', '20'' risc E 5''33" + 6x1000 a RG10 4''03" rec 2'' in corsa (400 m) + 10'' def.
 Limite assoluto 4''02": sotto quel passo non stai facendo un richiamo, stai facendo una gara.', 17, null, null, true, 3),
     (pid, aid, '2026-12-24', 'recupero', 'Recupero', '40'' a R 5''56".', 6.9, null, null, true, 3),
     (pid, aid, '2026-12-25', 'lento', 'Lento + allunghi', '45'' a E 5''33" + 6x100 m. Se non riesci, sposta a sabato mattina e fai sabato il lento.', 8.1, null, null, true, 3),
