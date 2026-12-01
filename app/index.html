@@ -3914,41 +3914,71 @@ async function sheetPrescrizione(x){
   const cur = x.forza_prescrizione || null;
   let tipo = cur?.tipo || "forza";
   let titolo = cur?.titolo || "";
-  let righe = cur?.tipo === "forza" ? cur.esercizi.map(e => ({ n:e.n, serie:e.serie, rip:e.rip, rec:e.rec })) : [{ n:"", serie:3, rip:"10", rec:"60\"" }];
-  let circ = cur?.tipo === "resistenza" ? { lavoro:cur.lavoro_s, recupero:cur.recupero_s, giri:cur.giri || 1, nomi:cur.nomi || [] } : { lavoro:45, recupero:15, giri:1, nomi:[] };
+  let righe = cur?.tipo === "forza" ? cur.esercizi.map(e => ({ n:e.n, serie:e.serie, rip:e.rip, rec:e.rec })) : [];
+  let circ = cur?.tipo === "resistenza" ? { lavoro:cur.lavoro_s, recupero:cur.recupero_s, giri:cur.giri || 1, nomi:[...(cur.nomi || [])] } : { lavoro:45, recupero:15, giri:1, nomi:[] };
+  let cerca = "";
+  const NUOVA = () => ({ n:"", serie:3, rip:"10", rec:"60\"" });
+  if (tipo === "forza" && !righe.length) righe = [NUOVA()];
+  // legge i campi a video prima di ridisegnare
   const leggi = () => {
-    if (tipo === "forza") document.querySelectorAll("#pz-body [data-r]").forEach(inp => { righe[+inp.dataset.r][inp.dataset.k] = inp.value; });
-    else {
-      circ.lavoro = +($("pz-lav")?.value) || 45; circ.recupero = +($("pz-rec")?.value) || 15;
-      circ.giri = +($("pz-giri")?.value) || 1; circ.nomi = ($("pz-nomi")?.value || "").split("\n");
+    if ($("pz-cerca")) cerca = $("pz-cerca").value;
+    if (tipo === "forza"){
+      document.querySelectorAll("#pz-body [data-r]").forEach(inp => { righe[+inp.dataset.r][inp.dataset.k] = inp.value; });
+    } else {
+      circ.lavoro = +($("pz-lav")?.value) || 45;
+      circ.recupero = +($("pz-rec")?.value) || 15;
+      circ.giri = +($("pz-giri")?.value) || 1;
+      document.querySelectorAll("#pz-body [data-cn]").forEach(inp => { circ.nomi[+inp.dataset.cn] = inp.value; });
     }
   };
   const paint = () => {
     $("pz-tipo").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.v === tipo)));
-    $("pz-body").innerHTML = `<datalist id="pz-lib">${E.map(e => `<option value="${esc(e.nome)}">`).join("")}</datalist>` + (tipo === "forza"
-      ? `${righe.map((r, i) => `<div class="card" style="margin-top:8px;padding:10px 12px">
+    const corpo = tipo === "forza"
+      ? righe.map((r, i) => `<div class="card" style="margin-top:8px;padding:10px 12px">
           <div class="field" style="margin-bottom:6px"><input list="pz-lib" data-r="${i}" data-k="n" placeholder="Esercizio" value="${esc(r.n)}"></div>
           <div class="exrow"><input data-r="${i}" data-k="serie" type="number" placeholder="serie" value="${esc(r.serie)}"><input data-r="${i}" data-k="rip" placeholder="rip o secondi" value="${esc(r.rip)}"><input data-r="${i}" data-k="rec" placeholder="recupero" value="${esc(r.rec)}"></div>
-          <button type="button" class="link" data-rdel="${i}" style="margin-top:6px">Rimuovi</button></div>`).join("")}
-        <button type="button" class="btn soft full" id="pz-add" style="margin-top:8px">+ Esercizio</button>`
+          <button type="button" class="link" data-rdel="${i}" style="margin-top:6px">Rimuovi</button></div>`).join("")
+        + `<button type="button" class="btn soft full" id="pz-add" style="margin-top:8px">+ Esercizio vuoto</button>`
       : `<div class="g2"><div class="field"><label for="pz-lav">Lavoro (secondi)</label><input id="pz-lav" type="number" value="${circ.lavoro}"></div>
           <div class="field"><label for="pz-rec">Recupero (secondi)</label><input id="pz-rec" type="number" value="${circ.recupero}"></div></div>
-        <div class="field"><label for="pz-giri">Giri</label><input id="pz-giri" type="number" value="${circ.giri}"></div>
-        <div class="field"><label for="pz-nomi">Esercizi, uno per riga (nomi della libreria)</label><textarea id="pz-nomi" rows="6">${esc(circ.nomi.join("\n"))}</textarea></div>`);
-    $("pz-body").querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => { leggi(); righe.splice(+b.dataset.rdel, 1); if (!righe.length) righe.push({ n:"", serie:3, rip:"10", rec:"60\"" }); paint(); });
-    if ($("pz-add")) $("pz-add").onclick = () => { leggi(); righe.push({ n:"", serie:3, rip:"10", rec:"60\"" }); paint(); };
+          <div class="field"><label for="pz-giri">Giri</label><input id="pz-giri" type="number" value="${circ.giri}"></div>
+          <p class="sub" style="margin-bottom:6px">Esercizi del circuito, nell'ordine</p>
+          ${circ.nomi.map((n, i) => `<div class="card" style="margin-top:8px;padding:10px 12px"><div class="field" style="margin-bottom:6px"><input list="pz-lib" data-cn="${i}" placeholder="Esercizio" value="${esc(n)}"></div><button type="button" class="link" data-cdel="${i}">Rimuovi</button></div>`).join("")}`;
+    $("pz-body").innerHTML = `<datalist id="pz-lib">${E.map(e => `<option value="${esc(e.nome)}">`).join("")}</datalist>${corpo}`;
+    // selettore dalla libreria: tocca un esercizio per aggiungerlo
+    const t = cerca.trim().toLowerCase();
+    const trovati = E.filter(e => !t || e.nome.toLowerCase().includes(t)).slice(0, 15);
+    $("pz-lista").innerHTML = trovati.length
+      ? trovati.map(e => `<button type="button" class="chip" data-add="${e.id}" style="margin:4px 4px 0 0">+ ${esc(e.nome)}</button>`).join("")
+      : `<div class="sub">Nessun esercizio con questo nome.</div>`;
+    $("pz-body").querySelectorAll("[data-rdel]").forEach(b => b.onclick = () => { leggi(); righe.splice(+b.dataset.rdel, 1); if (!righe.length) righe.push(NUOVA()); paint(); });
+    $("pz-body").querySelectorAll("[data-cdel]").forEach(b => b.onclick = () => { leggi(); circ.nomi.splice(+b.dataset.cdel, 1); paint(); });
+    if ($("pz-add")) $("pz-add").onclick = () => { leggi(); righe.push(NUOVA()); paint(); };
+    $("pz-lista").querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+      leggi();
+      const e = E.find(x => x.id == b.dataset.add); if (!e) return;
+      if (tipo === "forza"){
+        const vuota = righe.findIndex(r => !(r.n || "").trim());
+        if (vuota >= 0) righe[vuota].n = e.nome; else righe.push({ ...NUOVA(), n:e.nome });
+      } else circ.nomi.push(e.nome);
+      paint();
+    });
   };
   openSheet(`<h3>Potenziamento · ${esc(x.title || "seduta")}</h3>
     <div class="field"><label for="pz-t">Titolo per l'atleta</label><input id="pz-t" value="${esc(titolo)}" placeholder="es. Forza A · gambe"></div>
     <div class="field"><label for="pz-mod">Carica un modello</label><select id="pz-mod"><option value="">Nessuno</option><option value="A">Forza A</option><option value="B">Forza B</option><option value="upper">Upper body (circuito 20')</option><option value="core">Core (circuito 10')</option></select></div>
     <div class="chips sm" id="pz-tipo"><button type="button" class="chip" data-v="forza">Forza</button><button type="button" class="chip" data-v="resistenza">Resistenza a circuito</button></div>
     <div id="pz-body" style="margin-top:10px"></div>
-    <button class="btn primary full" id="pz-save" style="margin-top:12px">Salva il potenziamento</button>
+    <div class="field" style="margin-top:14px"><label for="pz-cerca">Aggiungi dalla libreria</label><input id="pz-cerca" type="search" placeholder="Scrivi il nome, es. squat" value="${esc(cerca)}"></div>
+    <div id="pz-lista"></div>
+    <button class="btn primary full" id="pz-save" style="margin-top:14px">Salva il potenziamento</button>
     ${cur ? `<button class="btn soft full" id="pz-rim" style="margin-top:8px">Rimuovi il potenziamento</button>` : ""}
     <div id="f-msg" class="msg"></div>`, () => {
     $("pz-tipo").querySelectorAll(".chip").forEach(c => c.onclick = () => { leggi(); tipo = c.dataset.v; paint(); });
+    $("pz-cerca").oninput = () => { leggi(); paint(); $("pz-cerca").focus(); };
     $("pz-mod").onchange = () => {
       const m = $("pz-mod").value; if (!m) return;
+      leggi();
       if (SCHEDE_FORZA[m]){ tipo = "forza"; titolo = SCHEDE_FORZA[m].titolo; $("pz-t").value = titolo;
         righe = SCHEDE_FORZA[m].esercizi.map(e => ({ n:e.n, serie:e.serie, rip:e.rip, rec:e.rec })); }
       else if (CIRCUITI[m]){ const c = CIRCUITI[m]; tipo = "resistenza"; titolo = c.titolo; $("pz-t").value = titolo;
@@ -3967,7 +3997,7 @@ async function sheetPrescrizione(x){
           esercizi: es.map(r => ({ n:r.n.trim(), serie:+r.serie || 1, rip:String(r.rip || ""), rec:String(r.rec || ""), e:"" })) };
       } else {
         const nomi = circ.nomi.map(n => n.trim()).filter(Boolean);
-        if (!nomi.length){ $("f-msg").className = "msg err"; $("f-msg").textContent = "Scrivi almeno un esercizio."; return; }
+        if (!nomi.length){ $("f-msg").className = "msg err"; $("f-msg").textContent = "Aggiungi almeno un esercizio al circuito."; return; }
         const lavori = []; for (let g = 0; g < circ.giri; g++) nomi.forEach(n => lavori.push([n, n]));
         presc = { tipo:"resistenza", titolo:t, sub:`${circ.lavoro}" di lavoro, ${circ.recupero}" di recupero, ${nomi.length} esercizi per ${circ.giri} ${circ.giri === 1 ? "giro" : "giri"}`,
           lavoro_s:circ.lavoro, recupero_s:circ.recupero, giri:circ.giri, nomi, lavori };
