@@ -949,6 +949,7 @@ function renderPlan(){
           <div class="pb">
           ${s.description?`<div class="sub" style="white-space:pre-line">${descHtml(s.description)}</div>`:""}
           ${spiegazioneHtml(s)}
+          ${s.forza_distretto ? `<div class="card" style="margin-top:10px;padding:12px 14px"><b>Potenziamento: ${esc(FORZA_LBL[s.forza_distretto]||s.forza_distretto)}</b><div class="sub" style="margin-top:4px">Scegli l'attrezzatura che hai: ti prepariamo la scheda.</div><div class="actions"><button class="btn primary" data-forza="${esc(s.forza_distretto)}">Prepara la scheda</button></div></div>` : ""}
           ${bottoneAscolta(testoSeduta(s))}
           ${s.coach_note?`<div class="sub" style="margin-top:6px;color:#8A5510"><b>Coach:</b> ${esc(s.coach_note)}</div>`:""}
           ${s.edited_by_coach?`<span class="tag" style="margin-top:6px">aggiornata dal coach</span>`:""}
@@ -1172,7 +1173,7 @@ function sheetWorkout(ds){
   const ses = ds.session ? S.sessions.find(x=>x.id==ds.session) : S.sessions.find(x=>x.session_date===TODAY);
   const CON_FASI = ["corsa","nuoto","bici"];
   const W0 = ds.wod ? (S.wods||[]).find(w => w.id == ds.wod) : null;
-  let sport = ex?.sport || (W0 ? (WOD_ALTRO.includes(W0.district) ? "altro" : "palestra") : "corsa");
+  let sport = ex?.sport || (W0 ? (WOD_ALTRO.includes(W0.district) ? "altro" : "palestra") : PENDING_FORZA ? "palestra" : "corsa");
   const det = ex?.details ? JSON.parse(JSON.stringify(ex.details)) : {};
   const fasiBase = () => [{ phase:"riscaldamento" }, { phase:"lavoro" }, { phase:"defaticamento" }];
   let blocks = !ex ? ((sport === "corsa" && daSeduta(ses)) || fasiBase())
@@ -1187,12 +1188,14 @@ function sheetWorkout(ds){
     bike: det.bike || "strada", brick: !!det.brick, np_w: det.np_w ?? null, elev: ex?.elevation_gain_m ?? null,
     place: det.place || "palestra", mode: det.mode || "esercizi", focus: det.focus || [],
     exercises: det.exercises?.length ? det.exercises.map(e => ({ name: e.name||"", sets: e.sets??"", reps: e.reps??"", kg: e.kg??"" }))
-                                     : [{ name:"", sets:"", reps:"", kg:"" }],
+             : PENDING_FORZA ? PENDING_FORZA.map(e => ({ name: e.name, sets: e.sets, reps: e.reps, kg: "" }))
+             : [{ name:"", sets:"", reps:"", kg:"" }],
     format: det.format || "amrap", wod: det.wod || "", result: det.result || "",
     what: det.what || "", dur_s: noFasi ? ex.duration_s : null,
     dist_km: noFasi && sport === "altro" ? ex.distance_km : null, hr: noFasi ? ex.avg_hr : null,
     wod_id: det.wod_id ?? null
   };
+  PENDING_FORZA = null;
   if (W0){ D.mode = "circuito"; D.format = "circuito"; D.wod = `${W0.title}\n${W0.youtube_url}`; D.focus = [FOCUS_DA_WOD[W0.district]];
     D.dur_s = W0.duration_min * 60; D.wod_id = W0.id; D.place = (W0.equipment||[]).includes("palestra") ? "palestra" : "casa";
     if (WOD_ALTRO.includes(W0.district)) D.what = `${lblW(DISTR_WOD, W0.district)}: ${W0.title}`; }
@@ -2454,7 +2457,7 @@ async function renderCoachPlan(){
       ${info ? riassuntoCoachEdit(info, m) : ""}
       <div class="card" style="margin-top:0">${groups[m].map(x => { const d = dayParts(x.session_date);
         return `<div class="pday"><div class="d">${d.n}<span>${d.w}</span></div><div>
-          <div class="t">${esc(x.title)} ${QUALITY.includes(x.type)?'<span class="tag q">Qualità</span>':""} ${x.edited_by_coach?'<span class="tag">modificata</span>':""}</div>
+          <div class="t">${esc(x.title)} ${QUALITY.includes(x.type)?'<span class="tag q">Qualità</span>':""} ${x.edited_by_coach?'<span class="tag">modificata</span>':""} ${x.forza_distretto?`<span class="tag q">Potenziamento: ${esc(FORZA_LBL[x.forza_distretto]||"")}</span>`:""}</div>
           <div class="sub" style="white-space:pre-line">${descHtml(x.description||"")}</div>
           ${x.coach_note?`<div class="sub" style="color:#8A5510"><b>Nota:</b> ${esc(x.coach_note)}</div>`:""}
           <button class="link" data-cs="${x.id}" style="margin-top:4px">Modifica</button>
@@ -2510,7 +2513,7 @@ function sheetCoachSession(x){
     <div class="field"><label for="cs-ti">Titolo</label><input id="cs-ti" value="${esc(x.title)}" placeholder="es. Soglia 3×2000 m"></div>
     <div class="field"><label for="cs-p">Obiettivo della seduta</label><input id="cs-p" value="${esc(isNew?"":purpose)}" placeholder="es. Alza la soglia anaerobica"></div>
     <div class="field"><label for="cs-de">Svolgimento (riscaldamento, parte centrale, ritmi, recuperi)</label><textarea id="cs-de" rows="6">${esc(isNew?"":rest.join("\n"))}</textarea></div>
-    <div class="g2"><div class="field"><label for="cs-km">Km previsti</label><input id="cs-km" type="number" step="0.5" value="${x.target_km??""}"></div><div></div></div>
+    <div class="g2"><div class="field"><label for="cs-km">Km previsti</label><input id="cs-km" type="number" step="0.5" value="${x.target_km??""}"></div><div class="field"><label for="cs-fd">Potenziamento</label><select id="cs-fd">${[["","Nessuno"],["upper","Upper body"],["leg","Gambe e glutei"],["core","Core"],["total","Total body"]].map(([k,l])=>`<option value="${k}" ${(x.forza_distretto||"")===k?"selected":""}>${l}</option>`).join("")}</select></div></div>
     <div class="field"><label for="cs-e">Perché questa seduta (l'atleta la può ascoltare)</label><textarea id="cs-e" rows="3" placeholder="es. Servono a far abituare le gambe al ritmo veloce senza accumulare fatica.">${esc(isNew?"":x.explanation)}</textarea></div>
     <div class="field"><label for="cs-n">Nota per l'atleta</label><textarea id="cs-n" rows="2" placeholder="es. Se hai dormito poco, chiudi a 3 ripetute">${esc(x.coach_note)}</textarea></div>
     <label class="check field"><input id="cs-avvisa" type="checkbox" checked> Avvisa l'atleta con una notifica</label>
@@ -2522,7 +2525,7 @@ function sheetCoachSession(x){
       const title = $("cs-ti").value.trim(); if (!title){ $("f-msg").className="msg err"; $("f-msg").textContent="Serve un titolo."; return; }
       const row = { session_date:$("cs-d").value, type:$("cs-t").value, title,
         description: [$("cs-p").value.trim(), $("cs-de").value.trim()].filter(Boolean).join("\n") || null,
-        target_km: $("cs-km").value ? +$("cs-km").value : null, explanation: $("cs-e").value.trim() || null, coach_note: $("cs-n").value.trim() || null, edited_by_coach: true };
+        target_km: $("cs-km").value ? +$("cs-km").value : null, explanation: $("cs-e").value.trim() || null, coach_note: $("cs-n").value.trim() || null, edited_by_coach: true, forza_distretto: $("cs-fd").value || null };
       const res = isNew ? await sb.from("planned_sessions").insert({ ...row, plan_id: CUR.plan.id, athlete_id: CUR.a.id, is_current: true, priority: 3 })
                         : await sb.from("planned_sessions").update(row).eq("id", x.id);
       if (!res.error && $("cs-avvisa").checked && CUR.plan?.status === "pubblicato")
@@ -3780,6 +3783,109 @@ function sheetWodEdit(w){
 /* ---------- atleta: proposta in base al programma ---------- */
 /* regola di assegnazione WOD v2: vedi contestoWod e sheetWod */
 const REC_ECC = { alto: 48, medio: 36, basso: 24 };   // ore di recupero dopo un carico eccentrico
+const FORZA_LBL = { upper:"Upper body", leg:"Gambe e glutei", core:"Core", total:"Total body" };
+const FORZA_DISTRETTI = { upper:["petto","spalle","schiena","braccia"], leg:["gambe","glutei"], core:["core"], total:["full_body"] };
+const DISTR_ES = { petto:"Petto", spalle:"Spalle", schiena:"Schiena", braccia:"Braccia", gambe:"Gambe", glutei:"Glutei", core:"Core", full_body:"Total body", mobilita:"Mobilità" };
+const ATTREZZI_FORZA = ["corpo libero","manubri","kettlebell","sandbag","box","elastico","sbarra","panca","palla medica","ab wheel"];
+let PENDING_FORZA = null;
+const lblDistr = d => DISTR_ES[d] || d;
+async function caricaEsercizi(){
+  if (S.esercizi) return S.esercizi;
+  const { data } = await sb.from("esercizi_libreria").select("*").order("nome");
+  S.esercizi = data || []; return S.esercizi;
+}
+const hashN = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+// sceglie n esercizi ruotando tra i distretti; cambia ogni giorno
+function scegliEsercizi(dist, attr, n = 5){
+  const distr = FORZA_DISTRETTI[dist] || [];
+  const ok = (S.esercizi || []).filter(e => distr.includes(e.distretto) && (e.attrezzatura || []).every(a => a === "corpo libero" || attr.includes(a)));
+  const byD = {}; distr.forEach(d => byD[d] = []);
+  ok.forEach(e => byD[e.distretto].push(e));
+  Object.values(byD).forEach(l => l.sort((a, b) => hashN(a.nome + TODAY) - hashN(b.nome + TODAY)));
+  const out = []; let avanza = true;
+  while (out.length < n && avanza){
+    avanza = false;
+    for (const d of distr){ if (out.length >= n) break; const e = byD[d].shift(); if (e){ out.push(e); avanza = true; } }
+  }
+  return out;
+}
+// video incorporato nell'app (YouTube, senza cookie)
+function ytEmbed(url){
+  const id = ytId(url);
+  return id ? `<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="Video dell'esercizio" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div>` : "";
+}
+function sheetEsercizio(e){
+  if (!e) return;
+  openSheet(`<h3>${esc(e.nome)}</h3>
+    ${ytEmbed(e.video_url)}
+    ${e.immagine_url ? `<img src="${esc(e.immagine_url)}" alt="" style="width:100%;border-radius:12px;margin-top:10px">` : ""}
+    <p class="sub" style="white-space:pre-line;margin-top:12px">${esc(e.descrizione)}</p>
+    ${e.effetti ? `<div class="card" style="margin-top:10px;padding:12px 14px"><b>Effetti sul corpo</b><p class="sub" style="margin-top:4px">${esc(e.effetti)}</p></div>` : ""}
+    ${e.benefici_corsa ? `<div class="card" style="margin-top:10px;padding:12px 14px"><b>Per la corsa</b><p class="sub" style="margin-top:4px">${esc(e.benefici_corsa)}</p></div>` : ""}
+    <button class="btn soft full" id="es-back" style="margin-top:12px">Torna alla libreria</button>`, () => {
+    $("es-back").onclick = () => sheetLibreria();
+  });
+}
+async function sheetLibreria(dist = null){
+  const E = await caricaEsercizi();
+  const elenco = dist ? E.filter(e => (FORZA_DISTRETTI[dist] || []).includes(e.distretto)) : E;
+  openSheet(`<h3>Libreria esercizi</h3>
+    <div class="field"><input id="lib-q" type="search" placeholder="Cerca un esercizio"></div>
+    <div id="lib-list"></div>`, () => {
+    const lista = txt => {
+      const t = txt.trim().toLowerCase();
+      const L = elenco.filter(e => !t || e.nome.toLowerCase().includes(t));
+      $("lib-list").innerHTML = L.length
+        ? L.map(e => `<button type="button" class="wodrow" data-es="${e.id}" style="width:100%;text-align:left;background:none;border:0;padding:10px 0;cursor:pointer"><div><b>${esc(e.nome)}</b><div class="sub">${esc(lblDistr(e.distretto))} · ${esc((e.attrezzatura || []).join(", "))}</div></div></button>`).join("")
+        : `<div class="empty">Nessun esercizio.</div>`;
+      $("lib-list").querySelectorAll("[data-es]").forEach(b => b.onclick = () => sheetEsercizio(E.find(x => x.id == b.dataset.es)));
+    };
+    $("lib-q").oninput = () => lista($("lib-q").value);
+    lista("");
+  });
+}
+async function sheetPotenziamento(dist){
+  await caricaEsercizi();
+  let attr = ["corpo libero"];
+  const paint = () => {
+    const L = scegliEsercizi(dist, attr);
+    $("pf-out").innerHTML = !L.length
+      ? `<div class="empty">Con questa attrezzatura non ci sono esercizi per ${esc(FORZA_LBL[dist] || "")}. Aggiungi qualche attrezzo.</div>`
+      : L.map((e, i) => `<div class="card" style="margin-top:10px;padding:12px 14px">
+          <div class="sub">Esercizio ${i + 1}</div><b>${esc(e.nome)}</b>
+          <div class="sub" style="margin-top:4px">3 serie · 10 ripetizioni · recupero 60"</div>
+          <button type="button" class="link" data-es="${e.id}" style="margin-top:6px">Guarda il video e la spiegazione</button></div>`).join("")
+        + `<button class="btn primary full" id="pf-go" style="margin-top:12px">Inizia la scheda</button>`;
+    $("pf-out").querySelectorAll("[data-es]").forEach(b => b.onclick = () => sheetEsercizio(S.esercizi.find(x => x.id == b.dataset.es)));
+    if ($("pf-go")) $("pf-go").onclick = () => {
+      PENDING_FORZA = L.map(e => ({ name: e.nome, sets: 3, reps: 10 }));
+      sheetWorkout({});
+    };
+  };
+  openSheet(`<h3>Potenziamento · ${esc(FORZA_LBL[dist] || "")}</h3>
+    <div class="note-box" style="margin:0 0 12px">Scegli l'attrezzatura che hai a disposizione: la scheda si adatta.</div>
+    <div class="field"><label>Attrezzatura disponibile</label><div class="chips sm" id="pf-a">${ATTREZZI_FORZA.map(v => `<button type="button" class="chip" data-v="${v}" aria-pressed="${attr.includes(v)}">${v}</button>`).join("")}</div></div>
+    <div id="pf-out"></div>
+    <button class="btn soft full" id="pf-lib" style="margin-top:12px">Tutti gli esercizi di questo distretto</button>`, () => {
+    $("pf-a").querySelectorAll(".chip").forEach(c => c.onclick = () => {
+      const v = c.dataset.v;
+      if (v === "corpo libero") attr = ["corpo libero"];
+      else {
+        attr = attr.filter(x => x !== "corpo libero");
+        attr = attr.includes(v) ? attr.filter(x => x !== v) : [...attr, v];
+        if (!attr.length) attr = ["corpo libero"];
+      }
+      $("pf-a").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(attr.includes(x.dataset.v))));
+      paint();
+    });
+    $("pf-lib").onclick = () => sheetLibreria(dist);
+    paint();
+  });
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-forza]"); if (!t) return;
+  e.preventDefault(); sheetPotenziamento(t.dataset.forza);
+});
 const GAMBE_WOD = ["leg","total","pliometria"];
 const duroT = t => t && (QUALITY.includes(t) || t.startsWith("lungo"));
 // ore fino alla prossima seduta dura (giorni interi, 24 per giorno); null se non c'è entro 7 giorni
@@ -3864,10 +3970,12 @@ async function sheetWod(){
     <div class="field"><label>Quanto tempo hai</label>${chips("wo-t", [[15,"15'"],[30,"30'"],[60,"Anche di più"]], tempo)}</div>
     <div class="field"><label>Dove</label>${chips("wo-a", [["libero","Senza attrezzi"],["casa","Casa con attrezzi"],["palestra","Palestra"]], attr)}</div>
     <div class="field"><label>Quando</label>${chips("wo-q", [["mattina","Mattina"],["sera","Sera"]], quando)}</div>
-    <div id="wo-out"></div>`, () => {
+    <div id="wo-out"></div>
+    <button class="btn soft full" id="wo-lib" style="margin-top:12px">Libreria esercizi</button>`, () => {
     const lega = (id, set) => $(id).querySelectorAll(".chip").forEach(c => c.onclick = () => { set(c.dataset.v); giro = 0;
       $(id).querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", String(x === c))); paint(); });
     lega("wo-d", v => distr = v); lega("wo-t", v => tempo = +v); lega("wo-a", v => attr = v); lega("wo-q", v => quando = v);
+    $("wo-lib").onclick = () => sheetLibreria();
     paint();
   });
 }
