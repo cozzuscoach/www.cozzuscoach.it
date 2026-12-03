@@ -4042,30 +4042,48 @@ let SYNTH = null;
 function synthStart(){
   const ctx = audioCtx(); if (!ctx || SYNTH) return;
   const passo = 60 / 128 / 4;
-  const master = ctx.createGain(); master.gain.value = 0.32; master.connect(ctx.destination);
-  const rumore = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.1), ctx.sampleRate);
-  const dati = rumore.getChannelData(0); for (let k = 0; k < dati.length; k++) dati[k] = Math.random() * 2 - 1;
+  const master = ctx.createGain(); master.gain.value = 0.3; master.connect(ctx.destination);
+  const rumore = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.2), ctx.sampleRate);
+  const dr = rumore.getChannelData(0); for (let k = 0; k < dr.length; k++) dr[k] = Math.random() * 2 - 1;
+  const Hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // progressione: Do – Sol – La minore – Fa (note MIDI), poi lead in pentatonica
+  const ACC = [[48,52,55,60],[43,47,50,55],[45,48,52,57],[41,45,48,53]];
+  const LEAD = [72,74,76,79,81];
   const cassa = t => { const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
     g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32); };
-  const hat = t => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  const rullante = t => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    n.buffer = rumore; f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = 0.8;
+    g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.2); };
+  const hat = (t, vol) => { const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     n.buffer = rumore; f.type = "highpass"; f.frequency.value = 7000;
-    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
     n.connect(f); f.connect(g); g.connect(master); n.start(t); n.stop(t + 0.06); };
-  const basso = (t, freq) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
-    o.type = "sawtooth"; o.frequency.value = freq; f.type = "lowpass"; f.frequency.value = 600;
-    g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + passo * 1.8);
-    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + passo * 2); };
-  const NOTE = [55, 55, 65.4, 55, 49, 55, 65.4, 73.4];
+  const nota = (t, midi, dur, tipo, vol, taglio) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = tipo; o.frequency.value = Hz(midi); f.type = "lowpass";
+    f.frequency.setValueAtTime(taglio, t); f.frequency.exponentialRampToValueAtTime(Math.max(200, taglio / 4), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(f); f.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); };
+  // 16 battute per ciclo: 1-4 intro, 5-8 costruzione, 9-12 drop, 13-16 pausa con arpeggio
+  const suona = (st, t) => {
+    const bar = Math.floor(st / 16), beat = st % 16;
+    const sez = Math.floor((bar % 16) / 4);
+    const acc = ACC[bar % 4];
+    const variante = (Math.floor(bar / 4) % 2) === 1;
+    if (beat % 4 === 0 && sez !== 3) cassa(t);
+    if (beat % 4 === 2 && sez >= 1) rullante(t);
+    if (beat % 2 === 1 && sez >= 1) hat(t, 0.18);
+    if (beat % 2 === 0 && sez === 2 && variante) hat(t, 0.08);
+    if (beat % 2 === 0 && sez !== 3) nota(t, acc[0] - (variante && sez === 2 ? 0 : 12), passo * 1.8, "sawtooth", 0.2, 500);
+    if (sez >= 1) nota(t, acc[beat % 4] + (sez === 2 && variante ? 12 : 0), passo * 0.9, "square", sez === 3 ? 0.07 : 0.09, 2000 + (bar % 4) * 700);
+    if (sez === 3 && beat === 0) acc.forEach(m => nota(t, m, passo * 16, "sawtooth", 0.05, 900));
+    if (sez === 2 && beat % 4 === 3 && Math.random() < 0.6) nota(t, LEAD[(bar + beat) % LEAD.length], passo * 2, "triangle", 0.12, 4000);
+  };
   let step = 0, next = ctx.currentTime + 0.05;
   const timer = setInterval(() => {
-    while (next < ctx.currentTime + 0.15){
-      const beat = step % 16;
-      if (beat % 4 === 0) cassa(next);
-      if (beat % 2 === 0){ hat(next); basso(next, NOTE[Math.floor(step / 2) % NOTE.length]); }
-      next += passo; step++;
-    }
+    while (next < ctx.currentTime + 0.15){ suona(step, next); next += passo; step++; }
   }, 50);
   SYNTH = { master, timer };
 }
