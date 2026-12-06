@@ -2604,8 +2604,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-06-2100-domani.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "18136803058751812",
+      "pubblicato_il": "2026-12-06T21:01+01:00"
     },
     {
       "id": "2026-12-07-0700-consiglio",
