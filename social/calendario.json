@@ -2862,9 +2862,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-10-diario.mp4"
       ],
-      "stato": "programmato",
+      "stato": "in_corso",
       "didascalia": "Dove finisce il tuo allenamento? 📒🏃\n\nNel diario dell’app Cozzu’s Coach registri:\n⏱️ le uscite di corsa, ripetuta per ripetuta, con i recuperi e il confronto con il ritmo previsto\n🏋️ la forza in palestra o a casa, la bici e il nuoto\n🌅 il check-in del mattino: sonno, frequenza a riposo, HRV, sensazioni\n🍽️ i pasti, con il calcolo dei nutrienti\n\nIl coach guarda gli stessi dati e decide con te come andare avanti, seduta dopo seduta.\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #pianodiallenamento #coachdicorsa #diariodiallenamento",
-      "copertina": "https://cozzuscoach.it/social/media/2026-12-10-diario-copertina.jpg"
+      "copertina": "https://cozzuscoach.it/social/media/2026-12-10-diario-copertina.jpg",
+      "tentativi": 1
     },
     {
       "id": "2026-12-10-1530-lo-sapevi",
