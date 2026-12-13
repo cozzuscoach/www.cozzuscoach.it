@@ -3098,8 +3098,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-13-2100-domani.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "17960124249275865",
+      "pubblicato_il": "2026-12-13T21:01+01:00"
     },
     {
       "id": "2026-12-14-0700-consiglio",
