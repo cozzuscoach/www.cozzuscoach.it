@@ -3110,9 +3110,8 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-14-0700-consiglio.jpg"
       ],
-      "stato": "errore",
-      "tentativi": 1,
-      "errore": "HTTP 500 su 17841415887707547/media: {\"error\":{\"message\":\"An unknown error has occurred.\",\"type\":\"OAuthException\",\"code\":1,\"fbtrace_id\":\"AsNYJq-4bU_10jbX4zSikcN\"}}"
+      "stato": "in_corso",
+      "tentativi": 2
     },
     {
       "id": "2026-12-14-colazione",
