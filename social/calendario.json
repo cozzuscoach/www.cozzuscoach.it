@@ -2175,7 +2175,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18112986281268926",
-      "pubblicato_il": "2026-11-30T07:01+01:00"
+      "pubblicato_il": "2026-11-30T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-11-30-porto-san-giorgio",
@@ -2195,7 +2196,8 @@
       "tentativi": 1,
       "ig_id": "17997252126048017",
       "pubblicato_il": "2026-11-30T09:01+01:00",
-      "fb_id": "1413341981858220_122116666305533413"
+      "fb_id": "1413341981858220_122116666305533413",
+      "media_rimossi": true
     },
     {
       "id": "2026-11-30-buio",
@@ -2215,7 +2217,8 @@
       "tentativi": 1,
       "ig_id": "18119892065522927",
       "pubblicato_il": "2026-11-30T13:01+01:00",
-      "fb_id": "1413341981858220_122116763169533413"
+      "fb_id": "1413341981858220_122116763169533413",
+      "media_rimossi": true
     },
     {
       "id": "2026-11-30-1530-lo-sapevi",
@@ -2227,7 +2230,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18123909934984067",
-      "pubblicato_il": "2026-11-30T15:31+01:00"
+      "pubblicato_il": "2026-11-30T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-11-30-1830-allenamento",
@@ -2239,7 +2243,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18091269515703084",
-      "pubblicato_il": "2026-11-30T18:31+01:00"
+      "pubblicato_il": "2026-11-30T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-11-30-2100-domani",
@@ -2251,7 +2256,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18111581663267817",
-      "pubblicato_il": "2026-11-30T21:01+01:00"
+      "pubblicato_il": "2026-11-30T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-01-0700-consiglio",
@@ -2263,7 +2269,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18191291662412854",
-      "pubblicato_il": "2026-12-01T07:01+01:00"
+      "pubblicato_il": "2026-12-01T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-01-allunghi",
@@ -2278,7 +2285,8 @@
       "tentativi": 1,
       "ig_id": "17949667359366473",
       "pubblicato_il": "2026-12-01T13:02+01:00",
-      "fb_id": "1014012194499968"
+      "fb_id": "1014012194499968",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-01-1530-lo-sapevi",
@@ -2290,7 +2298,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17981256054170913",
-      "pubblicato_il": "2026-12-01T15:31+01:00"
+      "pubblicato_il": "2026-12-01T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-01-1830-allenamento",
@@ -2302,7 +2311,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17944452321400506",
-      "pubblicato_il": "2026-12-01T18:31+01:00"
+      "pubblicato_il": "2026-12-01T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-01-2100-domani",
@@ -2314,7 +2324,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18225247759347386",
-      "pubblicato_il": "2026-12-01T21:01+01:00"
+      "pubblicato_il": "2026-12-01T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-02-0700-consiglio",
@@ -2326,7 +2337,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18111797075358379",
-      "pubblicato_il": "2026-12-02T07:01+01:00"
+      "pubblicato_il": "2026-12-02T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-02-fratture",
@@ -2346,7 +2358,8 @@
       "tentativi": 1,
       "ig_id": "18122904041067362",
       "pubblicato_il": "2026-12-02T13:02+01:00",
-      "fb_id": "1413341981858220_122117527203533413"
+      "fb_id": "1413341981858220_122117527203533413",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-02-1530-lo-sapevi",
@@ -2358,7 +2371,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18113009639223894",
-      "pubblicato_il": "2026-12-02T15:31+01:00"
+      "pubblicato_il": "2026-12-02T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-02-1830-allenamento",
@@ -2370,7 +2384,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18218671825362718",
-      "pubblicato_il": "2026-12-02T18:31+01:00"
+      "pubblicato_il": "2026-12-02T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-02-2100-domani",
@@ -2382,7 +2397,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18041628395892888",
-      "pubblicato_il": "2026-12-02T21:01+01:00"
+      "pubblicato_il": "2026-12-02T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-03-0700-consiglio",
@@ -2394,7 +2410,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18095566229295604",
-      "pubblicato_il": "2026-12-03T07:01+01:00"
+      "pubblicato_il": "2026-12-03T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-03-andamento",
@@ -2409,7 +2426,8 @@
       "tentativi": 1,
       "ig_id": "18655153933014845",
       "pubblicato_il": "2026-12-03T13:02+01:00",
-      "fb_id": "2938613116521643"
+      "fb_id": "2938613116521643",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-03-1530-lo-sapevi",
@@ -2421,7 +2439,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17867334660696161",
-      "pubblicato_il": "2026-12-03T15:31+01:00"
+      "pubblicato_il": "2026-12-03T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-03-1830-allenamento",
@@ -2433,7 +2452,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18401766118166555",
-      "pubblicato_il": "2026-12-03T18:31+01:00"
+      "pubblicato_il": "2026-12-03T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-03-2100-domani",
@@ -2445,7 +2465,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18134458225833870",
-      "pubblicato_il": "2026-12-03T21:01+01:00"
+      "pubblicato_il": "2026-12-03T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-04-0700-consiglio",
@@ -2457,7 +2478,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18350541661284506",
-      "pubblicato_il": "2026-12-04T07:01+01:00"
+      "pubblicato_il": "2026-12-04T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-04-gare",
@@ -2475,7 +2497,8 @@
       "tentativi": 1,
       "ig_id": "18104203670389327",
       "pubblicato_il": "2026-12-04T13:02+01:00",
-      "fb_id": "1413341981858220_122118222579533413"
+      "fb_id": "1413341981858220_122118222579533413",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-04-1530-gare",
@@ -2487,7 +2510,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18140843722635478",
-      "pubblicato_il": "2026-12-04T15:31+01:00"
+      "pubblicato_il": "2026-12-04T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-04-1830-allenamento",
@@ -2499,7 +2523,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18067135760792479",
-      "pubblicato_il": "2026-12-04T18:31+01:00"
+      "pubblicato_il": "2026-12-04T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-04-2100-domani",
@@ -2511,7 +2536,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17986073790132227",
-      "pubblicato_il": "2026-12-04T21:01+01:00"
+      "pubblicato_il": "2026-12-04T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-05-0700-consiglio",
@@ -2523,7 +2549,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18123371815989795",
-      "pubblicato_il": "2026-12-05T07:01+01:00"
+      "pubblicato_il": "2026-12-05T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-05-dicembre",
@@ -2538,7 +2565,8 @@
       "tentativi": 1,
       "ig_id": "17980357629156826",
       "pubblicato_il": "2026-12-05T13:02+01:00",
-      "fb_id": "2022405868441581"
+      "fb_id": "2022405868441581",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-05-1530-lo-sapevi",
@@ -2550,7 +2578,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17895394071457898",
-      "pubblicato_il": "2026-12-05T15:31+01:00"
+      "pubblicato_il": "2026-12-05T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-05-1830-allenamento",
@@ -2562,7 +2591,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18103006289448536",
-      "pubblicato_il": "2026-12-05T18:31+01:00"
+      "pubblicato_il": "2026-12-05T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-05-2100-domani",
@@ -2574,7 +2604,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18159200812547977",
-      "pubblicato_il": "2026-12-05T21:01+01:00"
+      "pubblicato_il": "2026-12-05T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-06-0700-consiglio",
@@ -2586,7 +2617,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17995146270080218",
-      "pubblicato_il": "2026-12-06T07:01+01:00"
+      "pubblicato_il": "2026-12-06T07:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-06-settimana",
@@ -2606,7 +2638,8 @@
       "tentativi": 1,
       "ig_id": "17986325024907909",
       "pubblicato_il": "2026-12-06T13:02+01:00",
-      "fb_id": "1413341981858220_122118892401533413"
+      "fb_id": "1413341981858220_122118892401533413",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-06-1530-lo-sapevi",
@@ -2618,7 +2651,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "17927872554448956",
-      "pubblicato_il": "2026-12-06T15:31+01:00"
+      "pubblicato_il": "2026-12-06T15:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-06-1830-allenamento",
@@ -2630,7 +2664,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18580317772076844",
-      "pubblicato_il": "2026-12-06T18:31+01:00"
+      "pubblicato_il": "2026-12-06T18:31+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-06-2100-domani",
@@ -2642,7 +2677,8 @@
       "stato": "pubblicato",
       "tentativi": 1,
       "ig_id": "18136803058751812",
-      "pubblicato_il": "2026-12-06T21:01+01:00"
+      "pubblicato_il": "2026-12-06T21:01+01:00",
+      "media_rimossi": true
     },
     {
       "id": "2026-12-07-0700-consiglio",
@@ -3517,6 +3553,354 @@
       "tipo": "story",
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-20-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-21-0700-consiglio",
+      "quando": "2026-12-21T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-21-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-21-riscaldamento",
+      "quando": "2026-12-21T13:00",
+      "tipo": "carousel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-1.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-2.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-3.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-4.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-5.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-6.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-21-riscaldamento-7.jpg"
+      ],
+      "stato": "programmato",
+      "didascalia": "Il riscaldamento in 5 mosse 🔥🏃\n\n1️⃣ 8–10 minuti di corsa davvero lenta\n2️⃣ Anche e caviglie: slanci, cerchi, affondi camminati\n3️⃣ Lo stretching lungo da fermo lascialo a dopo\n4️⃣ Prima di ripetute e gare, 2–3 allunghi sciolti\n5️⃣ Più fa freddo, più il riscaldamento dura\n\nTu quanto ti scaldi prima delle ripetute? Sii sincero 👇\n\nIndicazioni di orientamento: non sostituiscono il parere di un medico o di un fisioterapista.\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #riscaldamento #ripetute #mobilità"
+    },
+    {
+      "id": "2026-12-21-1530-lo-sapevi",
+      "quando": "2026-12-21T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-21-1530-lo-sapevi.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-21-1830-allenamento",
+      "quando": "2026-12-21T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-21-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-21-2100-domani",
+      "quando": "2026-12-21T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-21-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-22-0700-consiglio",
+      "quando": "2026-12-22T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-22-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-22-appoggio",
+      "quando": "2026-12-22T13:00",
+      "tipo": "reel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-22-appoggio.mp4"
+      ],
+      "stato": "programmato",
+      "didascalia": "Avampiede o tallone? 👣🏃\n\nIn uno studio su 936 runner in gara, al decimo chilometro quasi 9 su 10 appoggiavano prima il tallone. Non è un errore da correggere a tutti i costi.\n\nConta di più dove cade il piede:\n🔹 vicino al corpo, non lontano davanti\n🔹 ginocchio morbido, non gamba tesa\n🔹 passi un po’ più brevi, se senti che freni\n\nPassare all’avampiede da un giorno all’altro carica molto di più polpacci e tendine d’Achille: ogni cambio di tecnica va fatto con gradualità.\n\nTu come appoggi? 👇\n\nFonte: Larson e altri, Journal of Sports Sciences, 2011.\n\nIndicazioni di orientamento: non sostituiscono il parere di un medico o di un fisioterapista.\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #tecnicadicorsa #appoggio #avampiede",
+      "copertina": "https://cozzuscoach.it/social/media/2026-12-22-appoggio-copertina.jpg"
+    },
+    {
+      "id": "2026-12-22-1530-lo-sapevi",
+      "quando": "2026-12-22T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-22-1530-lo-sapevi.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-22-1830-allenamento",
+      "quando": "2026-12-22T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-22-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-22-2100-domani",
+      "quando": "2026-12-22T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-22-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-23-0700-consiglio",
+      "quando": "2026-12-23T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-23-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-23-coscia",
+      "quando": "2026-12-23T13:00",
+      "tipo": "carousel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-1.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-2.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-3.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-4.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-5.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-6.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-23-coscia-7.jpg"
+      ],
+      "stato": "programmato",
+      "didascalia": "Infortuni del runner · Ep. 10 — Il dolore dietro la coscia 🦵\n\nUna fitta durante uno scatto, o un fastidio che cresce poco alla volta. Nelle slide:\n📍 come si presenta\n❓ perché succede\n✅ cosa fare\n🛡️ come prevenirlo\n🚩 quando farti vedere\n\nSalvalo e giralo a chi parte forte senza scaldarsi.\n\nIndicazioni di orientamento: non sostituiscono il parere di un medico o di un fisioterapista.\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #infortuni #ischiocrurali #hamstring #prevenzione"
+    },
+    {
+      "id": "2026-12-23-1530-lo-sapevi",
+      "quando": "2026-12-23T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-23-1530-lo-sapevi.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-23-1830-allenamento",
+      "quando": "2026-12-23T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-23-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-23-2100-domani",
+      "quando": "2026-12-23T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-23-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-24-0700-consiglio",
+      "quando": "2026-12-24T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-24-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-24-obiettivo",
+      "quando": "2026-12-24T13:00",
+      "tipo": "reel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-24-obiettivo.mp4"
+      ],
+      "stato": "programmato",
+      "didascalia": "Che gara corri nel 2027? 🎯🏃\n\nUn obiettivo con una data cambia il modo di allenarsi. Con Cozzu’s Coach funziona così:\n\n1️⃣ scegli la gara: 5 km, 10 km, mezza o maratona\n2️⃣ inserisci tempi recenti, chilometri a settimana e giorni disponibili\n3️⃣ il programma è costruito sui tuoi dati, a ritroso dalla gara fino a oggi\n4️⃣ il coach lo rivede, lo modifica se serve e ti segue\n\nCerchi un’idea? Su cozzuscoach.it/calendario trovi le gare con il conto alla rovescia.\n\nScrivi nei commenti la gara che hai in testa 👇 E buona vigilia 🎄\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #obiettivi2027 #pianodiallenamento #coachdicorsa",
+      "copertina": "https://cozzuscoach.it/social/media/2026-12-24-obiettivo-copertina.jpg"
+    },
+    {
+      "id": "2026-12-24-1530-lo-sapevi",
+      "quando": "2026-12-24T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-24-1530-lo-sapevi.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-24-1830-allenamento",
+      "quando": "2026-12-24T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-24-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-24-2100-domani",
+      "quando": "2026-12-24T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-24-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-25-0700-consiglio",
+      "quando": "2026-12-25T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-25-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-25-gare",
+      "quando": "2026-12-25T13:00",
+      "tipo": "carousel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-25-gare-1.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-25-gare-2.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-25-gare-3.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-25-gare-4.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-25-gare-5.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-25-gare-6.jpg"
+      ],
+      "stato": "programmato",
+      "didascalia": "Gare del weekend: domenica 27 dicembre 🏁🎄\n\n📍 Alba d’Oriente, La Dieci Miglia di Otranto · Otranto (LE) · circa 15 km\n📍 CorriCisternino · Cisternino (BR) · 10 km\n📍 Forio in Corsa · Forio d’Ischia (NA) · 10 km\n📍 Trofeo Atletica Misilmeri · Misilmeri (PA) · 5 km\n\nE il 31 dicembre: We Run Rome a Roma e BOclassic a Bolzano.\n\nControlla sempre distanze, orari e iscrizioni sui siti degli organizzatori.\n\nChi corre a Otranto? Tagga chi viene con te 👇 E buon Natale a tutti i runner 💙\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #otranto #cisternino #gare #sansilvestro"
+    },
+    {
+      "id": "2026-12-25-1530-gare",
+      "quando": "2026-12-25T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-25-1530-gare.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-25-1830-allenamento",
+      "quando": "2026-12-25T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-25-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-25-2100-domani",
+      "quando": "2026-12-25T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-25-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-26-0700-consiglio",
+      "quando": "2026-12-26T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-26-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-26-unanno",
+      "quando": "2026-12-26T13:00",
+      "tipo": "reel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-26-unanno.mp4"
+      ],
+      "stato": "programmato",
+      "didascalia": "Un anno di corsa 💙🏃\n\nA fine anno viene voglia di guardare i tempi: quelli migliorati e quelli no. Ma c’è un numero che dice di più: quante volte sei uscito.\n\nQuando non avevi voglia, col vento contro, dopo una giornata di lavoro. È lì che si è costruito tutto.\n\nQual è l’uscita del 2026 che ricordi di più? Raccontala nei commenti 👇\n\nE domani buona gara a chi corre a Otranto e a Cisternino 💪\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #motivazione #unannodicorsa #runnerlife",
+      "copertina": "https://cozzuscoach.it/social/media/2026-12-26-unanno-copertina.jpg"
+    },
+    {
+      "id": "2026-12-26-1530-lo-sapevi",
+      "quando": "2026-12-26T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-26-1530-lo-sapevi.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-26-1830-allenamento",
+      "quando": "2026-12-26T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-26-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-26-2100-domani",
+      "quando": "2026-12-26T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-26-2100-domani.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-27-0700-consiglio",
+      "quando": "2026-12-27T07:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-27-0700-consiglio.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-27-settimana",
+      "quando": "2026-12-27T13:00",
+      "tipo": "carousel",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-1.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-2.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-3.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-4.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-5.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-6.jpg",
+        "https://cozzuscoach.it/social/media/2026-12-27-settimana-7.jpg"
+      ],
+      "stato": "programmato",
+      "didascalia": "La settimana in 5 consigli 📌\n\n🔥 Riscaldamento: corsa lenta, mobilità, due o tre allunghi\n👣 Appoggio: conta dove cade il piede\n🦵 Fitta dietro la coscia: fermati e riprendi piano\n🎯 Scegli una gara e una data per il 2027\n💙 Guarda quante volte sei uscito, non solo i tempi\n\nHai corso a Otranto o a Cisternino? Raccontaci com’è andata nei commenti 👇\n\nIndicazioni di orientamento: non sostituiscono il parere di un medico o di un fisioterapista.\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento"
+    },
+    {
+      "id": "2026-12-27-1530-lo-sapevi",
+      "quando": "2026-12-27T15:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-27-1530-lo-sapevi.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-27-1830-allenamento",
+      "quando": "2026-12-27T18:30",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-27-1830-allenamento.jpg"
+      ],
+      "stato": "programmato"
+    },
+    {
+      "id": "2026-12-27-2100-domani",
+      "quando": "2026-12-27T21:00",
+      "tipo": "story",
+      "media": [
+        "https://cozzuscoach.it/social/media/2026-12-27-2100-domani.jpg"
       ],
       "stato": "programmato"
     }
