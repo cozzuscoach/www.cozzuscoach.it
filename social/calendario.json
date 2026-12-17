@@ -3328,8 +3328,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-17-0700-consiglio.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "18119382569027937",
+      "pubblicato_il": "2026-12-17T07:01+01:00"
     },
     {
       "id": "2026-12-17-notifica",
