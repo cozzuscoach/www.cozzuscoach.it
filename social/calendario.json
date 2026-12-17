@@ -3376,9 +3376,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-17-notifica.mp4"
       ],
-      "stato": "programmato",
+      "stato": "in_corso",
       "didascalia": "Ore 7: cosa ti aspetta oggi? 📲🏃\n\nCon Cozzu’s Coach ogni mattina alle 7 arriva una notifica con la seduta del giorno e il perché di quella seduta: ritmi e zone di frequenza cardiaca sono calcolati sui tuoi dati.\n\nSe il check-in del mattino dice che hai dormito poco o che sei stanco, il coach può adattare la seduta.\n\nTu devi solo uscire e correre.\n\n👉 Richiedi il tuo programma: link in bio o scrivici in DM.\n\n#cozzuscoach #corsa #running #runningitalia #salento #salentorunning #puglia #runner #allenamento #pianodiallenamento #coachdicorsa #allenamentopersonalizzato",
-      "copertina": "https://cozzuscoach.it/social/media/2026-12-17-notifica-copertina.jpg"
+      "copertina": "https://cozzuscoach.it/social/media/2026-12-17-notifica-copertina.jpg",
+      "tentativi": 1
     },
     {
       "id": "2026-12-17-1530-lo-sapevi",
