@@ -188,6 +188,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
 .kpi .box span{font-size:13px;color:var(--muted)}
 .kpi .box i{font-style:normal;font-size:13px;font-weight:600}
 .up-good{color:var(--ok)} .down-bad{color:var(--warn)}
+.likebtn{margin:6px 0;padding:4px 10px;border:1px solid var(--line,#ccc);border-radius:999px;background:transparent;color:var(--ink);font-size:.85rem;cursor:pointer}
+.likebtn.on{color:#C0392B;border-color:#C0392B}
+.likeline{margin:6px 0;color:#C0392B;font-size:.85rem;font-weight:600}
 .bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:14px}
 .bars div{flex:1;background:var(--foam);border-radius:4px 4px 0 0;position:relative;min-height:3px}
 .bars div.now{background:var(--sea)}
@@ -604,13 +607,15 @@ async function fetchAthlete(id){
     sb.from("session_skips").select("*").eq("athlete_id",id).gte("day",from)
   ]);
   const { data: prep } = await sb.from("session_prep").select("*").eq("athlete_id",id).gte("day",from);
+  const wIds = (workouts.data||[]).map(w => w.id);
+  const { data: likes } = wIds.length ? await sb.from("workout_likes").select("workout_id,coach_id,created_at").in("workout_id", wIds) : { data: [] };
   const shoeKm = {}; (shoeRuns||[]).forEach(r => { shoeKm[r.shoe_id] = (shoeKm[r.shoe_id]||0) + (+r.distance_km||0); });
   const SH = (shoes||[]).map(x => ({ ...x, km: (+x.start_km||0) + (shoeKm[x.id]||0) }));
   const ex = Object.fromEntries((extra||[]).map(e => [e.day,e]));
   const zmap = {}; (zones.data||[]).forEach(z => { if(!zmap[z.code]) zmap[z.code]=z; });
   return {
     races: races.data||[], sessions: sessions.data||[],
-    workouts: (workouts.data||[]).map(w => ({ ...w, blocks: (blocks||[]).filter(b => b.workout_id === w.id), feedback: (fb||[]).find(f => f.workout_id === w.id) || null, shoe_name: SH.find(x => x.id === w.shoe_id)?.name || null })),
+    workouts: (workouts.data||[]).map(w => ({ ...w, blocks: (blocks||[]).filter(b => b.workout_id === w.id), feedback: (fb||[]).find(f => f.workout_id === w.id) || null, like: (likes||[]).find(l => l.workout_id === w.id) || null, shoe_name: SH.find(x => x.id === w.shoe_id)?.name || null })),
     checkins: (checkins.data||[]).map(c => ({...ex[c.day], ...c})), zones: zmap, zonesAll: zones.data||[], plan, msgs: msgs||[], shoes: SH, skips: skips||[], prep: prep||[]
   };
 }
@@ -1035,8 +1040,11 @@ function wMetrics(w, own){
     : (d.exercises||[]).map(e => `${esc(e.name)}${e.sets&&e.reps?` ${e.sets}×${e.reps}`:""}${e.kg?` · ${String(e.kg).replace(".",",")} kg`:""}`).join("\n");
   const infoTxt = info.filter(Boolean).join(" · ");
   const fbHtml = w.feedback ? `<div class="coachnote fb"><b>Il commento del coach</b><p>${esc(w.feedback.body)}</p><span class="fbnote">Commento automatico secondo le indicazioni del coach</span>${bottoneAscolta(w.feedback.body)}</div>` : "";
+  const likeHtml = me.role === "coach"
+    ? `<button type="button" class="likebtn${w.like?" on":""}" data-like="${w.id}">${w.like ? "♥ Mi piace" : "♡ Mi piace"}</button>`
+    : (w.like ? `<div class="likeline">♥ Il coach ha messo mi piace</div>` : "");
   return `<div class="metrics" ${own?`data-open="workout" data-edit="${w.id}" style="cursor:pointer"`:""}>${cells.join("")}</div>
-    ${fasi}${infoTxt?`<div class="exlist">${infoTxt}</div>`:""}${body?`<div class="exlist" style="white-space:pre-line;color:var(--ink)">${body}</div>`:""}${fbHtml}`;
+    ${likeHtml}${fasi}${infoTxt?`<div class="exlist">${infoTxt}</div>`:""}${body?`<div class="exlist" style="white-space:pre-line;color:var(--ink)">${body}</div>`:""}${fbHtml}`;
 }
 
 /* ---------- PROFILO / GARE ---------- */
@@ -1061,6 +1069,19 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-open]"); if (!t) return;
   ({workout:sheetWorkout, morning:sheetMorning, race:sheetRace, cibo:sheetCibo})[t.dataset.open](t.dataset);
+});
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-like]"); if (!t) return;
+  e.preventDefault(); e.stopPropagation();
+  const wid = +t.dataset.like, w = CUR?.D?.workouts.find(x => x.id === wid); if (!w || t.disabled) return;
+  t.disabled = true;
+  const r = w.like
+    ? await sb.from("workout_likes").delete().eq("workout_id", wid)
+    : await sb.from("workout_likes").insert({ workout_id: wid, coach_id: me.id });
+  t.disabled = false;
+  if (r.error) { alert("Non sono riuscito a salvare il mi piace. Riprova."); return; }
+  w.like = w.like ? null : { workout_id: wid, coach_id: me.id, created_at: new Date().toISOString() };
+  renderDiary(CUR.D, $("detail-diary"), false);
 });
 function openSheet(html, onMount){
   $("sheet-root").innerHTML = `<div class="sheet-bg" id="sbg"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
