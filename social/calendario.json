@@ -3427,8 +3427,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-18-0700-consiglio.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "17948809236364867",
+      "pubblicato_il": "2026-12-18T07:01+01:00"
     },
     {
       "id": "2026-12-18-gare",
