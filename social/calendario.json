@@ -3481,7 +3481,8 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-18-2100-domani.jpg"
       ],
-      "stato": "programmato"
+      "stato": "in_corso",
+      "tentativi": 1
     },
     {
       "id": "2026-12-19-0700-consiglio",
