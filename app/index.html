@@ -1081,6 +1081,7 @@ document.addEventListener("click", async e => {
   t.disabled = false;
   if (r.error) { alert("Non sono riuscito a salvare il mi piace. Riprova."); return; }
   w.like = w.like ? null : { workout_id: wid, coach_id: me.id, created_at: new Date().toISOString() };
+  if (w.like) sb.functions.invoke("daily-push", { body: { notify: { athlete_id: w.athlete_id, title: "Cozzu's Coach", body: "Il coach ha messo mi piace alla tua attività." } } }).catch(() => {});
   renderDiary(CUR.D, $("detail-diary"), false);
 });
 function openSheet(html, onMount){
