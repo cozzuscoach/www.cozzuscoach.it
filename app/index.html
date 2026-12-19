@@ -2461,14 +2461,19 @@ async function renderCoachPlan(){
   const groups = {};
   CUR.ses.filter(x => x.session_date >= addDays(TODAY,-1)).forEach(x => { const m = mondayOf(x.session_date); (groups[m] = groups[m] || []).push(x); });
   const weeks = pr.weeks || [];
+  const visOpts = [...weeks].sort((a,b) => a.mon.localeCompare(b.mon)).map(w => { const f = addDays(w.mon,6), e = dayParts(f);
+    return `<option value="${f}" ${plan.visibile_fino===f?"selected":""}>Fino a domenica ${e.n} ${e.m} (settimana ${w.n})</option>`; }).join("");
   box.innerHTML = `<h2>Programma ${draft?'<span class="tag q">Da rivedere</span>':plan.status==="scaduto"?'<span class="tag rest">Sospeso: abbonamento scaduto</span>':'<span class="tag done">Pubblicato</span>'}</h2>
     <div class="card">
       <div class="sub">${esc(plan.title)} · VDOT ${pr.vdot??"–"} · FC max ${pr.hrmax??"–"} · FC riposo ${pr.rhr??"–"}</div>
       <div class="sub">Partenza ${pr.vol0??"–"} km/sett. · picco ${pr.peak??"–"} km · ${pr.runs??"–"} uscite · riposo ${(pr.rest||[]).map(d=>WD[d]).join(", ")||"–"}</div>
       <div class="field" style="margin-top:12px"><label for="cp-note">Messaggio per l'atleta (compare in apertura del programma)</label>
       <textarea id="cp-note" rows="3" placeholder="es. Benvenuto! Le prime due settimane servono a conoscerci: segna sempre come ti senti.">${esc(plan.coach_note)}</textarea></div>
+      <div class="field" style="margin-top:12px"><label for="cp-vis">Visibile all'atleta</label>
+      <select id="cp-vis"><option value="" ${!plan.visibile_fino?"selected":""}>Tutto il programma</option>${visOpts}</select>
+      <p class="hint" style="margin-top:6px">L'atleta vede le sedute fino alla domenica scelta. Le settimane successive restano nascoste.</p></div>
       ${draft ? `<button class="btn primary full" id="cp-pub">Pubblica il programma</button><p class="hint" style="margin-top:6px">Fino alla pubblicazione l'atleta vede "programma in preparazione".</p>`
-              : `<button class="btn soft full" id="cp-savenote">Salva messaggio</button>`}
+              : `<button class="btn soft full" id="cp-savenote">Salva messaggio e visibilità</button>`}
       <button class="btn soft full" id="cp-add">+ Aggiungi seduta</button>
       <button class="btn soft full" id="cp-ritmi">Aggiorna i ritmi nelle sedute</button>
       <div id="cp-msg" class="msg"></div>
@@ -2499,7 +2504,7 @@ async function renderCoachPlan(){
     if (n) avvisaAtleta(a.id, "Ritmi aggiornati", "Il coach ha aggiornato i ritmi delle prossime sedute. Li trovi nel Programma.");
   };
   const saveNote = async (publish) => {
-    const upd = { coach_note: $("cp-note").value.trim() || null };
+    const upd = { coach_note: $("cp-note").value.trim() || null, visibile_fino: $("cp-vis").value || null };
     if (publish){ upd.status = "pubblicato"; upd.published_at = new Date().toISOString(); }
     const { error } = await sb.from("plans").update(upd).eq("id", plan.id);
     if (error){ $("cp-msg").className="msg err"; $("cp-msg").textContent=error.message; return; }
