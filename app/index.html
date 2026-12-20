@@ -1230,8 +1230,14 @@ function sheetScreenshot(ds){
     <div id="ss-est"></div>
     <div id="f-msg" class="msg"></div>`, () => {
     const msgSS = (t, ok) => { $("f-msg").className = "msg " + (ok ? "ok" : "err"); $("f-msg").textContent = t; };
-    // lettura già fatta ma non ancora confermata: mostro subito i valori
-    if (w.raw_extracted && !w.estrazione_confermata){ msgSS("Controlla i valori letti e confermali.", true); mostraEstrazione(w, w.raw_extracted, msgSS); }
+    // screenshot già caricato: mostro subito i valori letti, confermati o da confermare
+    const nGia = w.screenshot_paths?.length || (w.screenshot_path ? 1 : 0);
+    if (nGia && w.raw_extracted){
+      msgSS(w.estrazione_confermata
+        ? `Seduta già letta da ${nGia} ${nGia > 1 ? "immagini" : "immagine"}, dati confermati. Puoi correggerli o caricare di nuovo le immagini.`
+        : "Controlla i valori letti e confermali.", true);
+      mostraEstrazione(w, w.raw_extracted, msgSS);
+    }
     $("ss-go").onclick = async () => {
       const files = [...$("ss-file").files];
       if (!files.length) return msgSS("Scegli almeno un'immagine.", false);
