@@ -1039,12 +1039,27 @@ function wMetrics(w, own){
     ? [d.wod ? esc(d.wod) : "", d.result ? "Risultato: " + esc(d.result) : ""].filter(Boolean).join("\n")
     : (d.exercises||[]).map(e => `${esc(e.name)}${e.sets&&e.reps?` ${e.sets}×${e.reps}`:""}${e.kg?` · ${String(e.kg).replace(".",",")} kg`:""}`).join("\n");
   const infoTxt = info.filter(Boolean).join(" · ");
+  const RX = w.raw_extracted || {};
+  const shotVal = [
+    ["Cadenza", RX.cadenza_media_spm ? RX.cadenza_media_spm + " spm" : null],
+    ["Lunghezza passo", RX.lunghezza_passo_m ? String(RX.lunghezza_passo_m).replace(".",",") + " m" : null],
+    ["Oscillazione verticale", RX.oscillazione_verticale_cm ? String(RX.oscillazione_verticale_cm).replace(".",",") + " cm" : null],
+    ["Tempo di contatto", RX.tempo_contatto_ms ? RX.tempo_contatto_ms + " ms" : null],
+    ["Potenza media", RX.potenza_media_w ? RX.potenza_media_w + " W" : null],
+    ["FC max", RX.fc_max ? RX.fc_max + " bpm" : null]].filter(([,v]) => v);
+  const ORIGINE_SHOT = { previsto:"come da programma", confermato:"seduta libera", cambiato:"diversa dal programma" };
+  const shotHtml = me.role === "coach" && w.estrazione_confermata && w.raw_extracted
+    ? `<div class="coachnote"><b>Dati dallo screenshot Garmin</b>
+        <p>Seduta: <b>${esc(lbl(TIPI_SHOT, w.tipo_dichiarato) || "–")}</b> (${ORIGINE_SHOT[w.tipo_origine] || "–"})</p>
+        ${shotVal.length ? `<div class="exlist">${shotVal.map(([k,v]) => `${k}: <b>${v}</b>`).join(" · ")}</div>` : ""}
+        ${w.screenshot_path ? `<button type="button" class="likebtn" data-shot="${w.id}">Vedi screenshot</button>` : ""}</div>`
+    : "";
   const fbHtml = w.feedback ? `<div class="coachnote fb"><b>Il commento del coach</b><p>${esc(w.feedback.body)}</p><span class="fbnote">Commento automatico secondo le indicazioni del coach</span>${bottoneAscolta(w.feedback.body)}</div>` : "";
   const likeHtml = me.role === "coach"
     ? `<button type="button" class="likebtn${w.like?" on":""}" data-like="${w.id}">${w.like ? "♥ Mi piace" : "♡ Mi piace"}</button>`
     : `${w.like ? `<div class="likeline">♥ Il coach ha messo mi piace</div>` : ""}${own ? `<button type="button" class="likebtn" data-open="shot" data-edit="${w.id}">📷 Carica screenshot Garmin</button>` : ""}`;
   return `<div class="metrics" ${own?`data-open="workout" data-edit="${w.id}" style="cursor:pointer"`:""}>${cells.join("")}</div>
-    ${likeHtml}${fasi}${infoTxt?`<div class="exlist">${infoTxt}</div>`:""}${body?`<div class="exlist" style="white-space:pre-line;color:var(--ink)">${body}</div>`:""}${fbHtml}`;
+    ${likeHtml}${fasi}${infoTxt?`<div class="exlist">${infoTxt}</div>`:""}${body?`<div class="exlist" style="white-space:pre-line;color:var(--ink)">${body}</div>`:""}${shotHtml}${fbHtml}`;
 }
 
 /* ---------- PROFILO / GARE ---------- */
@@ -1071,6 +1086,13 @@ document.addEventListener("click", e => {
   ({workout:sheetWorkout, morning:sheetMorning, race:sheetRace, cibo:sheetCibo, shot:sheetScreenshot})[t.dataset.open](t.dataset);
 });
 document.addEventListener("click", async e => {
+  const sh = e.target.closest("[data-shot]");
+  if (sh){ e.preventDefault(); const win = window.open("", "_blank");
+    const w = CUR?.D?.workouts.find(x => x.id == sh.dataset.shot);
+    const r = w?.screenshot_path ? await sb.storage.from("screenshot-seduta").createSignedUrl(w.screenshot_path, 300) : null;
+    if (!r || r.error || !r.data?.signedUrl){ if (win) win.close(); return alert("Screenshot non disponibile."); }
+    if (win) win.location = r.data.signedUrl; else window.open(r.data.signedUrl, "_blank");
+    return; }
   const t = e.target.closest("[data-like]"); if (!t) return;
   e.preventDefault(); e.stopPropagation();
   const wid = +t.dataset.like, w = CUR?.D?.workouts.find(x => x.id === wid); if (!w || t.disabled) return;
