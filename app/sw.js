@@ -30,7 +30,7 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "Cozzu's Coach", body: e.data && e.data.text() }; }
   e.waitUntil(self.registration.showNotification(d.title || "Cozzu's Coach", {
-    body: d.body || "", icon: "/app/icon-192.png", badge: "/app/icon-192.png",
+    body: d.body || "", icon: "/app/icon-192.png", badge: "/app/badge.png",
     data: { url: d.url || "/app/" }, tag: d.tag || "daily"
   }));
 });
