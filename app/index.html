@@ -1276,7 +1276,7 @@ const SHOT_MET = [
   {k:"oscillazione_verticale_cm", l:"Oscillazione verticale", f:v => String(v.toFixed(1)).replace(".",",")+" cm", basso:true},
   {k:"tempo_contatto_ms", l:"Tempo di contatto", f:v => v+" ms", basso:true},
   {k:"potenza_media_w", l:"Potenza media", f:v => v+" W"}];
-let SHOT_ROWS = [], SHOT_FILTRO = "";
+let SHOT_ROWS = [], SHOT_FILTRO = "", SHOT_ANALISI = null;
 const lblTipoShot = t => (TIPI_SHOT.find(x => x[0] === t) || [])[1] || t || "–";
 
 async function renderStoricoShot(athleteId){
@@ -1285,7 +1285,24 @@ async function renderStoricoShot(athleteId){
   if (CUR?.a?.id !== athleteId || error) return;
   SHOT_ROWS = (data || []).filter(r => r.raw_extracted);
   SHOT_FILTRO = "";
+  const { data: ana } = await sb.from("analisi_atleta").select("*").eq("athlete_id", athleteId).order("created_at", { ascending: false }).limit(1);
+  if (CUR?.a?.id !== athleteId) return;
+  SHOT_ANALISI = ana?.[0] || null;
   paintStoricoShot();
+}
+
+const ANA_LISTA = (titolo, voci) => Array.isArray(voci) && voci.length
+  ? `<b>${titolo}</b><ul style="margin:4px 0 12px 18px">${voci.map(v => `<li>${esc(v)}</li>`).join("")}</ul>` : "";
+
+function analisiHtml(a){
+  if (!a) return "";
+  const r = a.risultato || {};
+  return `<div class="coachnote" style="margin-top:14px"><b>Analisi dello storico (bozza)</b>
+    <div class="hint" style="margin-bottom:8px">Creata il ${new Date(a.created_at).toLocaleDateString("it-IT")} · ultima seduta inclusa: ${dayParts(a.ultima_seduta).n} ${dayParts(a.ultima_seduta).m}</div>
+    ${r.confronto ? `<p>${esc(r.confronto)}</p>` : ""}
+    ${ANA_LISTA("Punti deboli", r.punti_deboli)}
+    ${ANA_LISTA("Linee per migliorare", r.linee_per_migliorare)}
+    ${r.avvertenze ? `<p class="hint">${esc(r.avvertenze)}</p>` : ""}</div>`;
 }
 
 function paintStoricoShot(){
@@ -1311,8 +1328,19 @@ function paintStoricoShot(){
     <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:13px">
       <thead><tr>${th("Data")}${th("Seduta")}${th("Passo")}${th("FC")}${th("Cadenza")}${th("Lung. passo")}${th("Oscill.")}${th("Contatto")}${th("Potenza")}</tr></thead>
       <tbody>${tab}</tbody></table></div>
+    <button type="button" class="btn primary full" id="shot-ana" style="margin-top:14px">Analizza storico</button>
+    <div id="shot-ana-msg" class="hint" style="margin-top:6px"></div>
+    ${analisiHtml(SHOT_ANALISI)}
   </div>`;
   $("shot-filtro").onchange = e => { SHOT_FILTRO = e.target.value; paintStoricoShot(); };
+  $("shot-ana").onclick = async () => {
+    const btn = $("shot-ana"), msg = $("shot-ana-msg");
+    btn.disabled = true; msg.textContent = "Analisi in corso, può richiedere qualche secondo…";
+    const { data, error } = await sb.functions.invoke("analizza-storico", { body: { athlete_id: CUR.a.id } });
+    btn.disabled = false;
+    if (error || !data?.analisi){ msg.textContent = "Analisi non riuscita. Riprova."; return; }
+    SHOT_ANALISI = data.analisi; paintStoricoShot();
+  };
 }
 
 function sheetWorkout(ds){
