@@ -502,6 +502,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       <div id="detail-msg"></div>
       <div id="detail-adj"></div>
       <div id="detail-plan"></div>
+      <div id="detail-storico"></div>
       <h2>Diario</h2>
       <div class="card" id="detail-diary"></div>
     </div>
@@ -1266,6 +1267,54 @@ function mostraEstrazione(w, est, msgSS){
   };
 }
 
+/* ---------- STORICO SCREENSHOT (solo coach) ---------- */
+const SHOT_MET = [
+  {k:"passo_medio_s_km", l:"Passo medio", f:v => pace(v)+"/km", basso:true},
+  {k:"fc_media", l:"FC media", f:v => v+" bpm"},
+  {k:"cadenza_media_spm", l:"Cadenza", f:v => v+" spm"},
+  {k:"lunghezza_passo_m", l:"Lunghezza passo", f:v => String(v.toFixed(2)).replace(".",",")+" m"},
+  {k:"oscillazione_verticale_cm", l:"Oscillazione verticale", f:v => String(v.toFixed(1)).replace(".",",")+" cm", basso:true},
+  {k:"tempo_contatto_ms", l:"Tempo di contatto", f:v => v+" ms", basso:true},
+  {k:"potenza_media_w", l:"Potenza media", f:v => v+" W"}];
+let SHOT_ROWS = [], SHOT_FILTRO = "";
+const lblTipoShot = t => (TIPI_SHOT.find(x => x[0] === t) || [])[1] || t || "–";
+
+async function renderStoricoShot(athleteId){
+  const { data, error } = await sb.from("workouts").select("id,day,tipo_dichiarato,raw_extracted")
+    .eq("athlete_id", athleteId).eq("estrazione_confermata", true).order("day");
+  if (CUR?.a?.id !== athleteId || error) return;
+  SHOT_ROWS = (data || []).filter(r => r.raw_extracted);
+  SHOT_FILTRO = "";
+  paintStoricoShot();
+}
+
+function paintStoricoShot(){
+  const box = $("detail-storico"); if (!box) return;
+  if (!SHOT_ROWS.length){ box.innerHTML = ""; return; }
+  const tipi = [...new Set(SHOT_ROWS.map(r => r.tipo_dichiarato).filter(Boolean))];
+  const rows = SHOT_FILTRO ? SHOT_ROWS.filter(r => r.tipo_dichiarato === SHOT_FILTRO) : SHOT_ROWS;
+  const grafici = SHOT_MET.map(m => {
+    const pts = rows.map(r => ({ v: r.raw_extracted[m.k] ?? null }));
+    const vals = pts.filter(p => p.v != null);
+    if (!vals.length) return "";
+    return `<div class="field"><div class="sub"><b>${m.l}</b> · ultimo ${m.f(vals[vals.length-1].v)}${m.basso ? " (meglio se più basso)" : ""}</div>${sparkline(pts, m.f)}</div>`;
+  }).join("");
+  const td = t => `<td style="padding:5px 6px;border-bottom:1px solid #eee;white-space:nowrap">${t}</td>`;
+  const th = t => `<th style="padding:5px 6px;text-align:left;border-bottom:2px solid #ddd;white-space:nowrap">${t}</th>`;
+  const tab = rows.slice().reverse().slice(0, 20).map(r => { const x = r.raw_extracted, p = dayParts(r.day);
+    return `<tr>${td(p.n + " " + p.m)}${td(lblTipoShot(r.tipo_dichiarato))}${td(x.passo_medio_s_km ? pace(x.passo_medio_s_km) : "–")}${td(x.fc_media ?? "–")}${td(x.cadenza_media_spm ?? "–")}${td(x.lunghezza_passo_m ?? "–")}${td(x.oscillazione_verticale_cm ?? "–")}${td(x.tempo_contatto_ms ?? "–")}${td(x.potenza_media_w ?? "–")}</tr>`; }).join("");
+  box.innerHTML = `<h2>Storico Garmin</h2><div class="card">
+    <div class="hint" style="margin-bottom:10px">Valori letti dagli screenshot confermati dall'atleta. Visibile solo a te.</div>
+    <div class="field"><label for="shot-filtro">Confronta solo le sedute di tipo</label>
+      <select id="shot-filtro"><option value="">Tutte le sedute</option>${tipi.map(t => `<option value="${t}" ${SHOT_FILTRO === t ? "selected" : ""}>${lblTipoShot(t)}</option>`).join("")}</select></div>
+    ${grafici || `<div class="empty">Nessuna rilevazione per questa selezione.</div>`}
+    <div style="overflow-x:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:13px">
+      <thead><tr>${th("Data")}${th("Seduta")}${th("Passo")}${th("FC")}${th("Cadenza")}${th("Lung. passo")}${th("Oscill.")}${th("Contatto")}${th("Potenza")}</tr></thead>
+      <tbody>${tab}</tbody></table></div>
+  </div>`;
+  $("shot-filtro").onchange = e => { SHOT_FILTRO = e.target.value; paintStoricoShot(); };
+}
+
 function sheetWorkout(ds){
   const ex = ds.edit ? S.workouts.find(w => w.id == ds.edit) : null;
   const ses = ds.session ? S.sessions.find(x=>x.id==ds.session) : S.sessions.find(x=>x.session_date===TODAY);
@@ -1767,6 +1816,7 @@ async function openAthlete(a){
   $("detail-race").innerHTML = raceHero(nextRace(D.races), false);
   CUR = { a, D };
   renderDiary(D, $("detail-diary"), false);
+  $("detail-storico").innerHTML = ""; renderStoricoShot(a.id);
   renderDolore(); renderMsgCoach(); renderSubCoach(); await renderCoachZones(); await renderPlanRequests(); await renderAdjustments(); await renderCoachPlan();
 }
 $("back").onclick = loadCoach;
