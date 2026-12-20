@@ -1042,7 +1042,7 @@ function wMetrics(w, own){
   const fbHtml = w.feedback ? `<div class="coachnote fb"><b>Il commento del coach</b><p>${esc(w.feedback.body)}</p><span class="fbnote">Commento automatico secondo le indicazioni del coach</span>${bottoneAscolta(w.feedback.body)}</div>` : "";
   const likeHtml = me.role === "coach"
     ? `<button type="button" class="likebtn${w.like?" on":""}" data-like="${w.id}">${w.like ? "♥ Mi piace" : "♡ Mi piace"}</button>`
-    : (w.like ? `<div class="likeline">♥ Il coach ha messo mi piace</div>` : "");
+    : `${w.like ? `<div class="likeline">♥ Il coach ha messo mi piace</div>` : ""}${own ? `<button type="button" class="likebtn" data-open="shot" data-edit="${w.id}">📷 Carica screenshot Garmin</button>` : ""}`;
   return `<div class="metrics" ${own?`data-open="workout" data-edit="${w.id}" style="cursor:pointer"`:""}>${cells.join("")}</div>
     ${likeHtml}${fasi}${infoTxt?`<div class="exlist">${infoTxt}</div>`:""}${body?`<div class="exlist" style="white-space:pre-line;color:var(--ink)">${body}</div>`:""}${fbHtml}`;
 }
@@ -1068,7 +1068,7 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
 /* ---------- SHEETS (form) ---------- */
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-open]"); if (!t) return;
-  ({workout:sheetWorkout, morning:sheetMorning, race:sheetRace, cibo:sheetCibo})[t.dataset.open](t.dataset);
+  ({workout:sheetWorkout, morning:sheetMorning, race:sheetRace, cibo:sheetCibo, shot:sheetScreenshot})[t.dataset.open](t.dataset);
 });
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-like]"); if (!t) return;
@@ -1189,6 +1189,60 @@ const carico = w => w.rpe && w.duration_s ? Math.round(w.rpe * w.duration_s / 60
 const kmh = (km, s) => km && s ? (km/(s/3600)).toFixed(1).replace(".",",") : "–";
 const p100 = (m, s) => m && s ? pace(s/(m/100)) : "–";
 const volumeForza = ex => (ex||[]).reduce((t,e) => t + (+e.sets||0)*(+e.reps||0)*(+e.kg||0), 0);
+
+/* ---------- SCREENSHOT GARMIN: caricamento, tipo di seduta, lettura dei valori ---------- */
+const TIPI_SHOT = [["lento","Lento"],["recupero","Recupero"],["lungo","Lungo"],["lungo_progressivo","Lungo progressivo"],["medio","Lavoro medio"],["soglia","Lavoro di soglia"],["vo2max","Lavoro VO2max"],["ritmo_gara","Ritmo gara"],["test","Test"],["gara","Gara"],["altro","Altro"]];
+const ETICHETTE_SHOT = { distanza_km:"Distanza (km)", durata_s:"Durata (secondi)", passo_medio_s_km:"Passo medio (secondi al km)", fc_media:"FC media", fc_max:"FC max", cadenza_media_spm:"Cadenza (passi al minuto)", lunghezza_passo_m:"Lunghezza passo (m)", oscillazione_verticale_cm:"Oscillazione verticale (cm)", tempo_contatto_ms:"Tempo di contatto a terra (ms)", potenza_media_w:"Potenza media (W)" };
+
+function sheetScreenshot(ds){
+  const w = S.workouts.find(x => x.id == ds.edit); if (!w) return;
+  const ses = S.sessions.find(x => x.session_date === w.day);
+  const previsto = ses?.type && ses.type !== "riposo" ? ses.type : null;
+  openSheet(`<h3>Screenshot Garmin</h3>
+    <div class="field"><label for="ss-file">Immagine della seduta</label><input id="ss-file" type="file" accept="image/*"></div>
+    <div class="field"><label for="ss-tipo">Che seduta hai fatto?</label>
+      <select id="ss-tipo">${TIPI_SHOT.map(([v,l]) => `<option value="${v}" ${(previsto || w.type) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+      ${previsto ? `<div class="hint">Il programma prevedeva: ${esc(ses.title)}</div>` : ""}</div>
+    <button class="btn primary full" id="ss-go">Carica e leggi i dati</button>
+    <div id="ss-est"></div>
+    <div id="f-msg" class="msg"></div>`, () => {
+    const msgSS = (t, ok) => { $("f-msg").className = "msg " + (ok ? "ok" : "err"); $("f-msg").textContent = t; };
+    $("ss-go").onclick = async () => {
+      const file = $("ss-file").files[0];
+      if (!file) return msgSS("Scegli un'immagine.", false);
+      const tipo = $("ss-tipo").value;
+      $("ss-go").disabled = true; msgSS("Carico l'immagine…", true);
+      const path = `${me.id}/${w.id}-${Date.now()}.jpg`;
+      const up = await sb.storage.from("screenshot-seduta").upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+      if (up.error) { $("ss-go").disabled = false; return msgSS("Caricamento non riuscito: " + up.error.message, false); }
+      const origine = !previsto ? "confermato" : tipo === previsto ? "previsto" : "cambiato";
+      const upd = await sb.from("workouts").update({ screenshot_path: path, tipo_dichiarato: tipo, tipo_origine: origine, estrazione_confermata: false }).eq("id", w.id);
+      if (upd.error) { $("ss-go").disabled = false; return msgSS("Salvataggio non riuscito: " + upd.error.message, false); }
+      msgSS("Leggo i dati dallo screenshot…", true);
+      const { data, error } = await sb.functions.invoke("analizza-screenshot", { body: { workout_id: w.id } });
+      if (error || !data?.estrazione) { $("ss-go").disabled = false; return msgSS("Lettura non riuscita. Riprova con un'altra immagine.", false); }
+      msgSS("Controlla i valori letti e confermali.", true);
+      mostraEstrazione(w, data.estrazione, msgSS);
+    };
+  });
+}
+
+function mostraEstrazione(w, est, msgSS){
+  const campi = Object.keys(ETICHETTE_SHOT);
+  $("ss-est").innerHTML = `<div class="sub" style="margin:12px 0 6px">Correggi i valori sbagliati e lascia vuoti quelli che non ci sono.</div>
+    ${campi.map(c => `<div class="field"><label for="ss-${c}">${ETICHETTE_SHOT[c]}</label><input id="ss-${c}" type="number" step="any" inputmode="decimal" value="${est[c] ?? ""}"></div>`).join("")}
+    ${est.anomalie?.length ? `<p class="hint">Valori scartati perché fuori scala: ${est.anomalie.map(a => ETICHETTE_SHOT[a] || a).join(", ")}</p>` : ""}
+    <button class="btn primary full" id="ss-ok">Conferma i dati</button>`;
+  $("ss-ok").onclick = async () => {
+    const nuovo = { ...est };
+    for (const c of campi) { const v = $("ss-" + c).value; nuovo[c] = v === "" ? null : +v; }
+    const { error } = await sb.from("workouts").update({ raw_extracted: nuovo, estrazione_confermata: true }).eq("id", w.id);
+    if (error) return msgSS("Salvataggio non riuscito: " + error.message, false);
+    w.raw_extracted = nuovo; w.estrazione_confermata = true;
+    $("ss-ok").disabled = true;
+    msgSS("Dati salvati. Grazie!", true);
+  };
+}
 
 function sheetWorkout(ds){
   const ex = ds.edit ? S.workouts.find(w => w.id == ds.edit) : null;
