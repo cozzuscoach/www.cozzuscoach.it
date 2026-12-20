@@ -3556,8 +3556,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-20-0700-consiglio.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "17918780937284627",
+      "pubblicato_il": "2026-12-20T07:01+01:00"
     },
     {
       "id": "2026-12-20-settimana",
