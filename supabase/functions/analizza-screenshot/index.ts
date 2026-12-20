@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
   const { data: w } = await sb.from("workouts").select("id,athlete_id,screenshot_path,screenshot_paths").eq("id", body.workout_id).single();
   const percorsi: string[] = (w?.screenshot_paths?.length ? w.screenshot_paths : (w?.screenshot_path ? [w.screenshot_path] : [])) as string[];
   if (!w || w.athlete_id !== user.id || !percorsi.length) return json({ error: "seduta non valida" }, 403);
-  if (percorsi.length > 6) return json({ error: "troppe immagini" }, 400);
+  if (percorsi.length > 12) return json({ error: "troppe immagini" }, 400);
 
   const parti: any[] = [{ text: PROMPT }];
   for (const p of percorsi) {

@@ -1222,7 +1222,7 @@ function sheetScreenshot(ds){
   const ses = S.sessions.find(x => x.session_date === w.day);
   const previsto = ses?.type && ses.type !== "riposo" ? ses.type : null;
   openSheet(`<h3>Screenshot Garmin</h3>
-    <div class="field"><label for="ss-file">Immagini della seduta</label><input id="ss-file" type="file" accept="image/*" multiple><div class="hint">Se lo screenshot non sta in una schermata, scegline più d'una: le leggo come un'unica seduta.</div></div>
+    <div class="field"><label for="ss-file">Immagini della seduta</label><input id="ss-file" type="file" accept="image/*" multiple><div class="hint">Se lo screenshot non sta in una schermata, scegline più d'una (fino a 12): le leggo come un'unica seduta.</div></div>
     <div class="field"><label for="ss-tipo">Che seduta hai fatto?</label>
       <select id="ss-tipo">${TIPI_SHOT.map(([v,l]) => `<option value="${v}" ${(previsto || w.type) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       ${previsto ? `<div class="hint">Il programma prevedeva: ${esc(ses.title)}</div>` : ""}</div>
@@ -1230,9 +1230,12 @@ function sheetScreenshot(ds){
     <div id="ss-est"></div>
     <div id="f-msg" class="msg"></div>`, () => {
     const msgSS = (t, ok) => { $("f-msg").className = "msg " + (ok ? "ok" : "err"); $("f-msg").textContent = t; };
+    // lettura già fatta ma non ancora confermata: mostro subito i valori
+    if (w.raw_extracted && !w.estrazione_confermata){ msgSS("Controlla i valori letti e confermali.", true); mostraEstrazione(w, w.raw_extracted, msgSS); }
     $("ss-go").onclick = async () => {
-      const files = [...$("ss-file").files].slice(0, 6);
+      const files = [...$("ss-file").files];
       if (!files.length) return msgSS("Scegli almeno un'immagine.", false);
+      if (files.length > 12) return msgSS("Al massimo 12 immagini: ne scegli meno.", false);
       const tipo = $("ss-tipo").value;
       $("ss-go").disabled = true; msgSS(`Carico ${files.length > 1 ? files.length + " immagini" : "l'immagine"}…`, true);
       const stamp = Date.now();
