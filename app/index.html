@@ -1235,21 +1235,26 @@ function sheetScreenshot(ds){
       if (!files.length) return msgSS("Scegli almeno un'immagine.", false);
       const tipo = $("ss-tipo").value;
       $("ss-go").disabled = true; msgSS(`Carico ${files.length > 1 ? files.length + " immagini" : "l'immagine"}…`, true);
-      const stamp = Date.now(), paths = [];
-      for (let i = 0; i < files.length; i++){
-        const file = files[i], path = `${me.id}/${w.id}-${stamp}-${i}.jpg`;
-        const up = await sb.storage.from("screenshot-seduta").upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
-        if (up.error) { $("ss-go").disabled = false; return msgSS("Caricamento non riuscito: " + up.error.message, false); }
-        paths.push(path);
-      }
+      const stamp = Date.now();
+      // ridimensiono prima dell'invio: file più leggeri, caricamento e lettura più rapidi
+      const prepared = await Promise.all(files.map(async f => { try { return await resizeImage(f, 1400); } catch (_) { return f; } }));
+      const paths = prepared.map((_, i) => `${me.id}/${w.id}-${stamp}-${i}.jpg`);
+      const ups = await Promise.all(prepared.map((b, i) => sb.storage.from("screenshot-seduta").upload(paths[i], b, { contentType: "image/jpeg", upsert: false })));
+      const fallito = ups.find(u => u.error);
+      if (fallito){ $("ss-go").disabled = false; return msgSS("Caricamento non riuscito: " + fallito.error.message, false); }
       const origine = !previsto ? "confermato" : tipo === previsto ? "previsto" : "cambiato";
-      const upd = await sb.from("workouts").update({ screenshot_path: paths[0], screenshot_paths: paths, tipo_dichiarato: tipo, tipo_origine: origine, estrazione_confermata: false }).eq("id", w.id);
+      const upd = await sb.from("workouts").update({ screenshot_path: paths[0], screenshot_paths: paths, tipo_dichiarato: tipo, tipo_origine: origine, estrazione_confermata: false, raw_extracted: null }).eq("id", w.id);
       if (upd.error) { $("ss-go").disabled = false; return msgSS("Salvataggio non riuscito: " + upd.error.message, false); }
-      msgSS("Leggo i dati dallo screenshot…", true);
+      msgSS("Leggo i dati dallo screenshot… può volerci qualche secondo.", true);
       const { data, error } = await sb.functions.invoke("analizza-screenshot", { body: { workout_id: w.id } });
-      if (error || !data?.estrazione) { $("ss-go").disabled = false; return msgSS("Lettura non riuscita. Riprova con un'altra immagine.", false); }
+      let est = data?.estrazione;
+      if (!est){ // la risposta può andare persa dopo il salvataggio: controllo il database
+        const { data: chk } = await sb.from("workouts").select("raw_extracted").eq("id", w.id).single();
+        est = chk?.raw_extracted || null;
+      }
+      if (!est){ $("ss-go").disabled = false; return msgSS("Lettura non riuscita. Riprova con un'immagine più chiara.", false); }
       msgSS("Controlla i valori letti e confermali.", true);
-      mostraEstrazione(w, data.estrazione, msgSS);
+      mostraEstrazione(w, est, msgSS);
     };
   });
 }
