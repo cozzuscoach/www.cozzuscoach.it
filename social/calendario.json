@@ -3668,8 +3668,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-21-1830-allenamento.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "17933195580185601",
+      "pubblicato_il": "2026-12-21T18:30+01:00"
     },
     {
       "id": "2026-12-21-2100-domani",
