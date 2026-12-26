@@ -3988,8 +3988,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-26-0700-consiglio.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "17998421937078117",
+      "pubblicato_il": "2026-12-26T07:01+01:00"
     },
     {
       "id": "2026-12-26-unanno",
