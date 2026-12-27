@@ -4083,8 +4083,10 @@
       "media": [
         "https://cozzuscoach.it/social/media/2026-12-27-1530-lo-sapevi.jpg"
       ],
-      "stato": "in_corso",
-      "tentativi": 1
+      "stato": "pubblicato",
+      "tentativi": 1,
+      "ig_id": "17989064651901477",
+      "pubblicato_il": "2026-12-27T15:30+01:00"
     },
     {
       "id": "2026-12-27-1830-allenamento",
