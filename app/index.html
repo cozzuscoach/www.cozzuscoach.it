@@ -468,7 +468,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       <div id="ex-list" class="hidden" style="margin-top:12px"></div>
       <h2>Notifiche</h2>
       <div class="card" id="coach-push"></div>
-      <div class="card" id="coach-auguri" style="margin-top:12px"><b>Auguri di Buon Anno</b><p class="sub" style="margin-top:4px">Invia a tutti gli atleti una notifica con gli auguri.</p><button class="btn primary full" id="auguri-send" style="margin-top:10px">Invia auguri a tutti</button><div id="auguri-msg" class="msg"></div></div>
+      <div class="card" id="coach-auguri" style="margin-top:12px"><b>Invia una notifica a tutti gli atleti</b><p class="sub" style="margin-top:4px">Scrivi una frase: arriva come notifica a ogni atleta con un dispositivo attivo.</p><textarea id="auguri-testo" maxlength="300" rows="3" placeholder="Es. Buon anno 2027! Ci vediamo in strada." style="width:100%;margin-top:10px;box-sizing:border-box"></textarea><div class="sub" id="auguri-count" style="text-align:right;margin-top:4px">0/300</div><button class="btn primary full" id="auguri-send" style="margin-top:8px">Invia a tutti</button><div id="auguri-msg" class="msg"></div></div>
     </div>
     <div id="coach-wod" class="hidden">
       <h1>WOD</h1><p class="lead" id="wod-sub"></p>
@@ -1821,14 +1821,19 @@ async function scadenzaProposte(ids){
 }
 function setupAuguri(list){
   const btn = $("auguri-send"); if (!btn) return;
+  const txt = $("auguri-testo"), cnt = $("auguri-count");
+  txt.oninput = () => { cnt.textContent = `${txt.value.length}/300`; };
   btn.onclick = async () => {
+    const testo = txt.value.trim();
+    const m = $("auguri-msg");
     if (!list?.length) return;
-    if (!confirm(`Inviare la notifica di auguri a ${list.length} atleti?`)) return;
+    if (!testo) { m.className = "msg err"; m.textContent = "Scrivi il testo della notifica."; return; }
+    if (!confirm(`Inviare questa notifica a ${list.length} atleti?\n\n"${testo}"`)) return;
     btn.disabled = true;
-    const m = $("auguri-msg"); m.className = "msg"; m.textContent = "Invio in corso…";
+    m.className = "msg"; m.textContent = "Invio in corso…";
     let inviati = 0, errori = 0;
     for (const a of list) {
-      const { data, error } = await sb.functions.invoke("daily-push", { body: { notify: { athlete_id: a.id, title: "Buon anno da Cozzu's Coach", body: "Buon anno 2027! Grazie per l'impegno di quest'anno. Ci vediamo in strada." } } });
+      const { data, error } = await sb.functions.invoke("daily-push", { body: { notify: { athlete_id: a.id, title: "Cozzu's Coach", body: testo } } });
       if (error || !data?.sent) errori++; else inviati++;
     }
     btn.disabled = false;
