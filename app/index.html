@@ -3841,7 +3841,7 @@ function descSeduta(w){
   return `${String(w.distance_km ?? "–").replace(".", ",")} km${p ? ` · ${pace(p)}/km` : ""}`;
 }
 const titoloSeduta = w => { const p = dayParts(w.day); return `${TYPES[w.type] || "Corsa"} di ${p.W}`; };
-const settimanaDa = mon => { const a = dayParts(mon), b = dayParts(addDays(mon, 6)); return `${a.n} ${a.m} – ${b.n} ${b.m}`; };
+const settimanaDa = mon => { const a = dayParts(mon), b = dayParts(addDays(mon, 6)); return `lun ${a.n} ${a.m} – dom ${b.n} ${b.m}`; };
 function recapHtml(R){
   return `<div class="sub">${settimanaDa(R.mon)}</div><h3 style="font-size:28px">${R.titolo}</h3>
     <div class="recap-km"><b class="rc-km" data-v="${R.km}">${R.km.toFixed(1).replace(".", ",")}</b><span>km di corsa</span></div>
@@ -3901,10 +3901,13 @@ function animaRiepilogo(el){
     }
   });
 }
-async function storiaSettimana(R){
+async function fontStoria(){
   try { await Promise.all(["800 100px 'Barlow Condensed'", "700 60px 'Barlow Condensed'", "500 40px Barlow", "600 40px Barlow"].map(f => document.fonts.load(f))); } catch (_) {}
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
-  const x = c.getContext("2d");
+}
+// disegna la storia al secondo "sec" dell'animazione; senza "sec" disegna la versione finale
+function disegnaStoria(x, R, sec = 99){
+  const fase = (da, d) => { const q = Math.min(1, Math.max(0, (sec - da) / d)); return 1 - Math.pow(1 - q, 3); };
+  const mostra = (da, fn) => { const q = fase(da, .5); if (!q) return; x.save(); x.globalAlpha = q; x.translate(0, (1 - q) * 40); fn(); x.restore(); };
   const g = x.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, "#0A5C73"); g.addColorStop(1, "#073F50");
   x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
   x.strokeStyle = "rgba(255,255,255,.07)";
@@ -3920,27 +3923,63 @@ async function storiaSettimana(R){
   const yT = wrap(R.titolo, 108, 295, 900, { w: 800 });
   t(settimanaDa(R.mon), 44, yT + 72, { f: B, w: 500, col: "rgba(255,255,255,.8)" });
   const yK = yT + 72 + 290;
-  t(R.km.toFixed(1).replace(".", ","), 300, yK);
+  t((R.km * fase(.3, 1.5)).toFixed(1).replace(".", ","), 300, yK);
   t("km di corsa", 64, yK + 85, { w: 600, col: "rgba(255,255,255,.85)" });
   const box = (bx, by, val, lbl) => { x.fillStyle = "rgba(255,255,255,.10)"; rr(bx, by, 430, 200, 28); x.fill();
     t(val, 92, by + 112, { x: bx + 36 }); t(lbl, 34, by + 165, { f: B, w: 500, col: "rgba(255,255,255,.8)", x: bx + 36 }); };
   const yB = yK + 160;
-  box(90, yB, R.previste ? `${R.fatte}/${R.previste}` : String(R.uscite), R.previste ? "sedute del programma" : "uscite di corsa");
-  box(560, yB, R.tempo ? dur(R.tempo) : "–", "tempo di allenamento");
-  box(90, yB + 230, R.altri ? dur(R.altri) : "–", "altri sport");
-  box(560, yB + 230, R.gara && R.gara.giorni >= 0 ? String(R.gara.giorni) : "–", R.gara ? "giorni alla gara" : "nessuna gara in vista");
-  if (R.best){
+  mostra(1.5, () => box(90, yB, R.previste ? `${R.fatte}/${R.previste}` : String(R.uscite), R.previste ? "sedute del programma" : "uscite di corsa"));
+  mostra(1.7, () => box(560, yB, R.tempo ? dur(R.tempo) : "–", "tempo di allenamento"));
+  mostra(1.9, () => box(90, yB + 230, R.altri ? dur(R.altri) : "–", "altri sport"));
+  mostra(2.1, () => box(560, yB + 230, R.gara && R.gara.giorni >= 0 ? String(R.gara.giorni) : "–", R.gara ? "giorni alla gara" : "nessuna gara in vista"));
+  if (R.best) mostra(2.6, () => {
     const yS = yB + 230 + 200 + 90;
     t("LA SEDUTA MIGLIORE", 36, yS, { w: 700, col: "#F2A93B" });
     const y = wrap(titoloSeduta(R.best), 64, yS + 75, 900);
     t(descSeduta(R.best), 44, y + 62, { f: B, w: 600, col: "rgba(255,255,255,.9)" });
-  }
+  });
   x.fillStyle = "#F2A93B"; rr(90, 1700, 900, 120, 60); x.fill();
   t("Allenati con metodo · cozzuscoach.it", 46, 1776, { w: 700, col: "#15222A", al: "center", x: 540 });
+}
+function canvasStoria(){ const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; return c; }
+async function storiaSettimana(R){
+  await fontStoria();
+  const c = canvasStoria(); disegnaStoria(c.getContext("2d"), R);
   return new Promise(ok => c.toBlob(ok, "image/png"));
 }
+// solo MP4: è il formato accettato dalle storie e da WhatsApp. Se il telefono non lo registra, resta l'immagine
+function formatoVideo(){
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  return ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1.4D0028", "video/mp4;codecs=avc1.42E028", "video/mp4"].find(f => MediaRecorder.isTypeSupported(f)) || null;
+}
+async function videoSettimana(R, avanza){
+  await fontStoria();
+  const DURATA = 6, c = canvasStoria(), x = c.getContext("2d");
+  disegnaStoria(x, R, 0);
+  const stream = c.captureStream(30), pezzi = [];
+  const rec = new MediaRecorder(stream, { mimeType: formatoVideo(), videoBitsPerSecond: 6000000 });
+  rec.ondataavailable = e => { if (e.data.size) pezzi.push(e.data); };
+  const fine = new Promise((ok, ko) => { rec.onstop = ok; rec.onerror = e => ko(e.error || new Error("registrazione interrotta")); });
+  rec.start();
+  const t0 = performance.now();
+  try {
+    await Promise.race([fine, new Promise((ok, ko) => {
+      const passo = () => {
+        if (document.hidden) return ko(new Error("l'app è andata in secondo piano"));
+        const sec = (performance.now() - t0) / 1000;
+        disegnaStoria(x, R, sec); avanza(Math.min(1, sec / DURATA));
+        sec < DURATA ? setTimeout(passo, 33) : ok();
+      };
+      passo();
+    })]);
+  } finally { if (rec.state !== "inactive") rec.stop(); }
+  await fine; stream.getTracks().forEach(k => k.stop());
+  const b = new Blob(pezzi, { type: "video/mp4" });
+  if (!b.size) throw new Error("video vuoto");
+  return b;
+}
 async function condividiImmagine(blob, nome){
-  const file = new File([blob], nome, { type: "image/png" });
+  const file = new File([blob], nome, { type: blob.type || "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })){
     try { await navigator.share({ files: [file], title: "La mia settimana" }); return; }
     catch (e){ if (e.name === "AbortError") return; }
@@ -3956,11 +3995,25 @@ async function sheetRiepilogo(mon){
     ${R.n ? `<div class="card rc-anim" id="rc-sheet" style="margin-top:0">${recapHtml(R)}</div>
       <div class="rp-img" id="rp-img"><p class="sub">Preparo l'immagine…</p></div>
       <button class="btn primary full" id="rp-share" disabled>Condividi come storia</button>
-      <p class="hint" style="margin-top:8px">L'immagine contiene km, sedute e tempi della settimana, senza il tuo nome né i dati del cuore.</p>`
+      ${formatoVideo() ? `<button class="btn soft full" id="rp-video" style="margin-top:8px">Crea il video animato</button><div id="rp-vmsg" class="msg"></div>` : ""}
+      <p class="hint" style="margin-top:8px">Immagine e video contengono km, sedute e tempi della settimana, senza il tuo nome né i dati del cuore.</p>`
       : `<div class="empty">Nessun allenamento registrato in questa settimana.</div>`}`, async () => {
     document.querySelectorAll("[data-rw]").forEach(b => b.onclick = () => sheetRiepilogo(b.dataset.rw));
     if (!R.n) return;
     animaRiepilogo($("rc-sheet"));
+    const bv = $("rp-video");
+    if (bv) bv.onclick = async () => {
+      const m = $("rp-vmsg"); m.className = "msg"; m.textContent = ""; bv.disabled = true;
+      try {
+        const v = await videoSettimana(R, q => { bv.textContent = `Preparo il video… ${Math.round(q * 100)}%`; });
+        if (!bv.isConnected) return;
+        $("rp-img").innerHTML = `<video src="${URL.createObjectURL(v)}" autoplay muted loop playsinline controls style="width:100%;border-radius:12px"></video>`;
+        // la condivisione richiede un nuovo tocco: il telefono la blocca se parte da sola dopo l'attesa
+        bv.textContent = "Condividi il video"; bv.className = "btn primary full";
+        bv.onclick = () => condividiImmagine(v, `settimana-${mon}.mp4`);
+      } catch (e){ bv.textContent = "Riprova a creare il video"; m.className = "msg err"; m.textContent = "Video non riuscito: " + e.message + "."; }
+      bv.disabled = false;
+    };
     const blob = await storiaSettimana(R);
     if (!$("rp-img")) return;
     $("rp-img").innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="Anteprima della storia con il riepilogo della settimana">`;
