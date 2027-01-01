@@ -468,6 +468,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #
       <div id="ex-list" class="hidden" style="margin-top:12px"></div>
       <h2>Notifiche</h2>
       <div class="card" id="coach-push"></div>
+      <div class="card" id="coach-auguri" style="margin-top:12px"><b>Auguri di Buon Anno</b><p class="sub" style="margin-top:4px">Invia a tutti gli atleti una notifica con gli auguri.</p><button class="btn primary full" id="auguri-send" style="margin-top:10px">Invia auguri a tutti</button><div id="auguri-msg" class="msg"></div></div>
     </div>
     <div id="coach-wod" class="hidden">
       <h1>WOD</h1><p class="lead" id="wod-sub"></p>
@@ -1818,6 +1819,23 @@ async function scadenzaProposte(ids){
     if (scadute.length) await sb.from("adjustments").update({ status: "scaduta", reviewed_at: new Date().toISOString() }).in("id", scadute);
   } catch (_) {}
 }
+function setupAuguri(list){
+  const btn = $("auguri-send"); if (!btn) return;
+  btn.onclick = async () => {
+    if (!list?.length) return;
+    if (!confirm(`Inviare la notifica di auguri a ${list.length} atleti?`)) return;
+    btn.disabled = true;
+    const m = $("auguri-msg"); m.className = "msg"; m.textContent = "Invio in corso…";
+    let inviati = 0, errori = 0;
+    for (const a of list) {
+      const { data, error } = await sb.functions.invoke("daily-push", { body: { notify: { athlete_id: a.id, title: "Buon anno da Cozzu's Coach", body: "Buon anno 2027! Grazie per l'impegno di quest'anno. Ci vediamo in strada." } } });
+      if (error || !data?.sent) errori++; else inviati++;
+    }
+    btn.disabled = false;
+    m.className = "msg " + (errori ? "err" : "ok");
+    m.textContent = `Inviato a ${inviati} atleti${errori ? `. ${errori} senza dispositivo attivo o con errore` : ""}.`;
+  };
+}
 async function loadCoach(){
   $("coach-detail").classList.add("hidden"); $("coach-list").classList.remove("hidden");
   const { data: athletes } = await sb.from("profiles").select("id,full_name,sub_until,sub_plan,role").eq("coach_id", me.id).order("full_name");
@@ -1825,6 +1843,7 @@ async function loadCoach(){
   if (!athletes?.length){ $("athletes").innerHTML = `<div class="empty">Nessun atleta collegato.</div>`; return; }
   const ids = athletes.map(a=>a.id);
   renderPush("coach-push", true);
+  setupAuguri(athletes);
   await scadenzaProposte(ids);
   const [{ data: ck }, { data: wk }, { data: pls }, { data: adjs }, { data: preqs }, { data: dol }, { data: nmsg }] = await Promise.all([
     sb.from("daily_checkins").select("athlete_id,day").in("athlete_id",ids).eq("day",TODAY),
